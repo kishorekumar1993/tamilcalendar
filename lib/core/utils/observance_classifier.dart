@@ -52,7 +52,7 @@ class ObservanceClassifier {
     return Icons.auto_awesome_rounded;
   }
 
-  static const List<String> _allHeaders = [
+  static const List<String> _defaultScenes = [
     'assets/images/header_gopuram_sunrise.jpg',
     'assets/images/header_river_temple.jpg',
     'assets/images/header_dusk_aarti.jpg',
@@ -60,65 +60,105 @@ class ObservanceClassifier {
     'assets/images/header_pournami_moon.jpg',
   ];
 
-  static const List<String> _cardAssets = [
-    'assets/images/diya_lamp.jpg',
-    'assets/images/diya_lotus_kalash.jpg',
-    'assets/images/header_gopuram_sunrise.jpg',
-    'assets/images/header_river_temple.jpg',
-    'assets/images/header_dusk_aarti.jpg',
-    'assets/images/header_festival_lamps.jpg',
-    'assets/images/header_pournami_moon.jpg',
-  ];
-
-  /// Selects dedicated artwork for major festivals/observances (Diwali,
-  /// Tamil New Year, Pournami, Pradosham, Ekadashi) and rotates varied
-  /// heritage scenes on regular days.
-  static String headerAssetForDay(DateTime date, List<String> observances) {
-    if (observances.any((o) => o.contains('தீபாவளி') || o.contains('தீபம்'))) {
-      return 'assets/images/header_diwali.jpg';
-    }
-    if (observances.any((o) =>
-        o.contains('தமிழ்ப் புத்தாண்டு') || o.contains('பொங்கல்'))) {
-      return 'assets/images/header_tamil_newyear.jpg';
-    }
-    if (observances.any((o) => o.contains('பிரதோஷம்') || o.contains('சிவராத்திரி'))) {
-      return 'assets/images/header_dusk_aarti.jpg';
-    }
-    if (observances.any((o) => o.contains('பௌர்ணமி') || o.contains('அமாவாசை'))) {
-      return 'assets/images/header_pournami_moon.jpg';
-    }
-    if (observances.any((o) => o.contains('ஏகாதசி') || o.contains('திருவோணம்'))) {
-      return 'assets/images/header_river_temple.jpg';
-    }
-    if (observances.any(isMajorFestival)) {
-      return 'assets/images/header_festival_lamps.jpg';
-    }
-    final seed = date.day * 31 + date.month * 13;
-    return _allHeaders[seed % _allHeaders.length];
+  /// Returns a stable scene index for a plain day. Each date maps to a
+  /// different heritage scene, so the artwork changes as the date changes.
+  static String _sceneForDate(DateTime date) {
+    final dayOfYear =
+        DateTime.utc(date.year, date.month, date.day)
+                .difference(DateTime.utc(date.year, 1, 1))
+                .inDays +
+            1;
+    return _defaultScenes[dayOfYear % _defaultScenes.length];
   }
 
-  /// Selects festival-specific or date-varied illustration for the daily card.
-  static String cardAssetForDay(DateTime date, List<String> observances) {
-    if (observances.any((o) => o.contains('தீபாவளி') || o.contains('தீபம்'))) {
+  /// Dedicated artwork for every observance item in the 2026 database.
+  static const Map<String, String> _observanceAssets = {
+    'அமாவாசை': 'assets/images/obs_amavasai.jpg',
+    'அஷ்டமி': 'assets/images/obs_ashtami.jpg',
+    'ஆடிப் பெருக்கு': 'assets/images/obs_aadi_perukku.jpg',
+    'ஏகாதசி': 'assets/images/obs_ekadashi.jpg',
+    'கார்த்திகை தீபம்': 'assets/images/obs_karthigai_deepam.jpg',
+    'கிருத்திகை': 'assets/images/obs_krithigai.jpg',
+    'சங்கடஹர சதுர்த்தி': 'assets/images/obs_sankatahara_chaturthi.jpg',
+    'சதுர்த்தி': 'assets/images/obs_chaturthi.jpg',
+    'சனி பிரதோஷம்': 'assets/images/obs_sani_pradosham.jpg',
+    'சஷ்டி': 'assets/images/obs_shashti.jpg',
+    'சித்ரா பௌர்ணமி': 'assets/images/obs_chitra_pournami.jpg',
+    'தமிழ்ப் புத்தாண்டு': 'assets/images/obs_tamil_new_year.jpg',
+    'திருவோணம்': 'assets/images/obs_thiruvonam.jpg',
+    'தீபாவளி': 'assets/images/obs_diwali.jpg',
+    'தைப் பொங்கல்': 'assets/images/obs_thai_pongal.jpg',
+    'தைப்பூசம்': 'assets/images/obs_thai_poosam.jpg',
+    'நவமி': 'assets/images/obs_navami.jpg',
+    'பங்குனி உத்திரம்': 'assets/images/obs_panguni_uthiram.jpg',
+    'பிரதோஷம்': 'assets/images/obs_pradosham.jpg',
+    'பௌர்ணமி': 'assets/images/obs_pournami.jpg',
+    'மகா சிவராத்திரி': 'assets/images/obs_maha_shivarathiri.jpg',
+    'மகா துவாதசி': 'assets/images/obs_maha_dwadashi.jpg',
+    'மாட்டுப் பொங்கல்': 'assets/images/obs_mattu_pongal.jpg',
+    'மாத சிவராத்திரி': 'assets/images/obs_masa_shivarathiri.jpg',
+    'விநாயகர் சதுர்த்தி': 'assets/images/obs_vinayaka_chaturthi.jpg',
+    'வைகாசி விசாகம்': 'assets/images/obs_vaikasi_visakam.jpg',
+  };
+
+  static String? _keywordAsset(List<String> observances) {
+    bool hasAny(List<String> keywords) =>
+        observances.any((o) => keywords.any(o.contains));
+
+    if (hasAny(const ['தீபாவளி', 'தீபம்', 'ஆடிப் பெருக்கு'])) {
       return 'assets/images/header_diwali.jpg';
     }
-    if (observances.any((o) =>
-        o.contains('தமிழ்ப் புத்தாண்டு') || o.contains('பொங்கல்'))) {
+    if (hasAny(const ['புத்தாண்டு', 'பொங்கல்'])) {
       return 'assets/images/header_tamil_newyear.jpg';
     }
-    if (observances.any((o) => o.contains('பிரதோஷம்') || o.contains('சிவராத்திரி'))) {
+    if (hasAny(const ['பிரதோஷம்', 'சிவராத்திரி'])) {
       return 'assets/images/header_dusk_aarti.jpg';
     }
-    if (observances.any((o) => o.contains('பௌர்ணமி') || o.contains('அமாவாசை'))) {
+    if (hasAny(const ['பௌர்ணமி', 'அமாவாசை'])) {
       return 'assets/images/header_pournami_moon.jpg';
     }
-    if (observances.any((o) => o.contains('ஏகாதசி') || o.contains('திருவோணம்'))) {
+    if (hasAny(const [
+      'ஏகாதசி',
+      'திருவோணம்',
+      'தைப்பூசம்',
+      'விசாகம்',
+      'உத்திரம்',
+    ])) {
       return 'assets/images/header_river_temple.jpg';
     }
     if (observances.any(isMajorFestival)) {
       return 'assets/images/header_festival_lamps.jpg';
     }
-    final seed = date.day * 17 + date.month * 29;
-    return _cardAssets[seed % _cardAssets.length];
+    return null;
+  }
+
+  /// Artwork for a single observance name (for list thumbnails and detail
+  /// sheets). Falls back to a stable scene when the name is unknown.
+  static String assetForObservance(String name) {
+    final trimmed = name.trim();
+    final exact = _observanceAssets[trimmed];
+    if (exact != null) return exact;
+    final keyword = _keywordAsset([trimmed]);
+    if (keyword != null) return keyword;
+    var seed = 0;
+    for (final unit in trimmed.codeUnits) {
+      seed = (seed * 31 + unit) & 0x7fffffff;
+    }
+    return _defaultScenes[seed % _defaultScenes.length];
+  }
+
+  /// Selects the artwork for [date] from the day's [observances]:
+  /// festival days get a matching scene, plain days rotate through the
+  /// heritage scenes by date so every date shows a different picture.
+  static String headerAssetForDay(DateTime date, List<String> observances) {
+    final ordered = [
+      ...observances.where(isMajorFestival),
+      ...observances.where((o) => !isMajorFestival(o)),
+    ];
+    for (final o in ordered) {
+      final exact = _observanceAssets[o.trim()];
+      if (exact != null) return exact;
+    }
+    return _keywordAsset(ordered) ?? _sceneForDate(date);
   }
 }

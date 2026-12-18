@@ -564,22 +564,22 @@ class _SelectedDayHeritageCard extends StatelessWidget {
   final AppStrings strings;
   final VoidCallback onOpenFull;
 
+  static const double _bannerHeight = 150;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final parsed = DateTimeUtils.parseIsoDate(record.date);
+    final artwork = ObservanceClassifier.headerAssetForDay(
+      parsed,
+      record.observances,
+    );
 
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? const [Color(0xFF231C18), Color(0xFF1B1512)]
-              : const [Color(0xFFFFFBF4), Color(0xFFF9EFE0)],
-        ),
+        color: isDark ? const Color(0xFF1F1916) : const Color(0xFFFDF6EB),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark ? const Color(0xFF3D3128) : const Color(0xFFE5D4BA),
@@ -589,167 +589,135 @@ class _SelectedDayHeritageCard extends StatelessWidget {
             ? null
             : [
                 BoxShadow(
-                  color: const Color(0xFF6B4C35).withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+                  color: const Color(0xFF6B4C35).withValues(alpha: 0.10),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
                 ),
               ],
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            right: 12,
-            bottom: 12,
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark
-                      ? const Color(0xFF4A3B2F)
-                      : const Color(0xFFE0B152).withValues(alpha: 0.65),
-                  width: 1.2,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: Image.asset(
-                  ObservanceClassifier.cardAssetForDay(
-                    parsed,
-                    record.observances,
-                  ),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          // Date-driven artwork banner: changes with the selected day.
+          SizedBox(
+            height: _bannerHeight,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  layoutBuilder: (currentChild, previousChildren) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ...previousChildren,
+                      if (currentChild != null) currentChild,
+                    ],
+                  ),
+                  child: Image.asset(
+                    artwork,
+                    key: ValueKey('day-art-${record.date}-$artwork'),
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, -0.1),
+                    errorBuilder: (_, _, _) => Container(
+                      color: isDark
+                          ? const Color(0xFF2B1810)
+                          : const Color(0xFFF6E6C9),
+                    ),
+                  ),
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x44000000),
+                        Color(0x00000000),
+                        Color(0xCC000000),
+                      ],
+                      stops: [0.0, 0.38, 1.0],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.calendar_today_rounded,
-                                size: 13,
-                                color: Color(0xFFC88A1E),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                DateTimeUtils.formatDisplayDate(parsed),
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                          _GlassPill(
+                            icon: Icons.calendar_today_rounded,
+                            label: DateTimeUtils.formatDisplayDate(parsed),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${record.tamilMonthName} ${record.tamilDay}',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              color: isDark
-                                  ? const Color(0xFFFFD88A)
-                                  : const Color(0xFF7D141D),
-                            ),
-                          ),
-                          Text(
-                            record.weekdayTamil,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? Colors.white70
-                                  : const Color(0xFF8B1E24),
-                            ),
+                          const Spacer(),
+                          _BannerActionButton(
+                            label: strings.panchangamTab,
+                            onTap: onOpenFull,
                           ),
                         ],
                       ),
-                    ),
-                    InkWell(
-                      onTap: onOpenFull,
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF8E1822), Color(0xFF630D14)],
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: const Color(0xFFE0B152),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              strings.panchangamTab,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(width: 3),
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              size: 16,
-                              color: Color(0xFFFFDE95),
+                      const Spacer(),
+                      Text(
+                        '${record.tamilMonthName} ${record.tamilDay}',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          shadows: const [
+                            Shadow(
+                              color: Color(0x99000000),
+                              blurRadius: 6,
+                              offset: Offset(0, 1),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.only(right: 90),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _PreviewInfoRow(
-                        icon: Icons.spa_rounded,
-                        label: strings.tithi,
-                        value: '${record.tithiName} (${record.tithiPaksha})',
-                      ),
-                      const SizedBox(height: 5),
-                      _PreviewInfoRow(
-                        icon: Icons.stars_rounded,
-                        label: strings.nakshatram,
-                        value: record.nakshatraName,
-                      ),
-                      const SizedBox(height: 5),
-                      _PreviewInfoRow(
-                        icon: Icons.schedule_rounded,
-                        label: strings.rahuKalam,
-                        value: DateTimeUtils.formatTimeRange(
-                          record.rahuKalamStart,
-                          record.rahuKalamEnd,
+                      Text(
+                        record.weekdayTamil,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFFFFE3A3),
+                          shadows: const [
+                            Shadow(
+                              color: Color(0x99000000),
+                              blurRadius: 4,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _PreviewInfoRow(
+                  icon: Icons.spa_rounded,
+                  label: strings.tithi,
+                  value: '${record.tithiName} (${record.tithiPaksha})',
+                ),
+                const SizedBox(height: 5),
+                _PreviewInfoRow(
+                  icon: Icons.stars_rounded,
+                  label: strings.nakshatram,
+                  value: record.nakshatraName,
+                ),
+                const SizedBox(height: 5),
+                _PreviewInfoRow(
+                  icon: Icons.schedule_rounded,
+                  label: strings.rahuKalam,
+                  value: DateTimeUtils.formatTimeRange(
+                    record.rahuKalamStart,
+                    record.rahuKalamEnd,
                   ),
                 ),
                 if (record.observances.isNotEmpty) ...[
@@ -783,6 +751,87 @@ class _SelectedDayHeritageCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _GlassPill extends StatelessWidget {
+  const _GlassPill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.42),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: const Color(0xFFFFDE95)),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BannerActionButton extends StatelessWidget {
+  const _BannerActionButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF8E1822), Color(0xFF630D14)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE0B152), width: 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+              const SizedBox(width: 2),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: Color(0xFFFFDE95),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -855,21 +904,51 @@ class _MonthlyObservanceList extends StatelessWidget {
           return Column(
             children: [
               ListTile(
-                leading: Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: badgeColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${parsed.day}',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: badgeColor,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+                leading: SizedBox(
+                  width: 62,
+                  height: 48,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.asset(
+                          ObservanceClassifier.assetForObservance(
+                            displayNames.first,
+                          ),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            color: badgeColor.withValues(alpha: 0.12),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 4,
+                        bottom: 4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.62),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '${parsed.day}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              fontSize: 10,
+                              height: 1.2,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 title: Text(

@@ -208,34 +208,66 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
                                     return Column(
                                       children: [
                                         ListTile(
-                                          leading: Container(
-                                            width: 58,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 7,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: badgeColor.withValues(
-                                                alpha: 0.12,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                            child: Text(
-                                              DateTimeUtils.formatShortDate(
-                                                obs.date,
-                                              ),
-                                              textAlign: TextAlign.center,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .labelMedium
-                                                  ?.copyWith(
-                                                    color: badgeColor,
-                                                    fontWeight: FontWeight.w800,
-                                                    fontFeatures: const [
-                                                      FontFeature
-                                                          .tabularFigures(),
-                                                    ],
+                                          leading: SizedBox(
+                                            width: 112,
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Container(
+                                                  width: 52,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                    vertical: 7,
                                                   ),
+                                                  decoration: BoxDecoration(
+                                                    color: badgeColor.withValues(
+                                                      alpha: 0.12,
+                                                    ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      12,
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    DateTimeUtils
+                                                        .formatShortDate(
+                                                      obs.date,
+                                                    ),
+                                                    textAlign:
+                                                        TextAlign.center,
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .labelMedium
+                                                        ?.copyWith(
+                                                          color: badgeColor,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                          fontFeatures: const [
+                                                            FontFeature
+                                                                .tabularFigures(),
+                                                          ],
+                                                        ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  child: Image.asset(
+                                                    ObservanceClassifier
+                                                        .assetForObservance(
+                                                      obs.name,
+                                                    ),
+                                                    width: 46,
+                                                    height: 46,
+                                                    fit: BoxFit.cover,
+                                                    errorBuilder:
+                                                        (_, _, _) =>
+                                                            const SizedBox
+                                                                .shrink(),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                           title: Text(
@@ -301,6 +333,17 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Image.asset(
+                  ObservanceClassifier.assetForObservance(obs.name),
+                  width: double.infinity,
+                  height: 150,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   IconBadge(

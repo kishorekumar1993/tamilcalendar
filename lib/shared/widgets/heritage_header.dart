@@ -59,12 +59,26 @@ class HeritageHeader extends ConsumerWidget {
       children: [
         // Day-varying temple / moon / festival illustration
         Positioned.fill(
-          child: Image.asset(
-            headerAsset,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            errorBuilder: (_, _, _) => Container(
-              color: isDark ? const Color(0xFF2B1810) : const Color(0xFFF6E6C9),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            switchInCurve: Curves.easeOut,
+            switchOutCurve: Curves.easeIn,
+            layoutBuilder: (currentChild, previousChildren) => Stack(
+              fit: StackFit.expand,
+              children: [
+                ...previousChildren,
+                if (currentChild != null) currentChild,
+              ],
+            ),
+            child: Image.asset(
+              headerAsset,
+              key: ValueKey('header-art-${selectedDate.toIso8601String()}-$headerAsset'),
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.1),
+              errorBuilder: (_, _, _) => Container(
+                color:
+                    isDark ? const Color(0xFF2B1810) : const Color(0xFFF6E6C9),
+              ),
             ),
           ),
         ),
@@ -77,23 +91,25 @@ class HeritageHeader extends ConsumerWidget {
                 end: Alignment.bottomCenter,
                 colors: isDark
                     ? [
-                        scaffoldBg.withValues(alpha: 0.78),
-                        scaffoldBg.withValues(alpha: 0.45),
+                        scaffoldBg.withValues(alpha: 0.62),
+                        scaffoldBg.withValues(alpha: 0.22),
                         scaffoldBg,
                       ]
                     : [
-                        const Color(0xFFFAF3E8).withValues(alpha: 0.85),
-                        const Color(0xFFFAF3E8).withValues(alpha: 0.35),
+                        const Color(0xFFFAF3E8).withValues(alpha: 0.72),
+                        const Color(0xFFFAF3E8).withValues(alpha: 0.10),
                         scaffoldBg,
                       ],
-                stops: const [0.0, 0.55, 1.0],
+                stops: const [0.0, 0.62, 1.0],
               ),
             ),
           ),
         ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, topPadding + 10, 16, 10),
-          child: Column(
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: topPadding + 156),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, topPadding + 10, 16, 10),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -249,7 +265,8 @@ class HeritageHeader extends ConsumerWidget {
                   }).toList(),
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
