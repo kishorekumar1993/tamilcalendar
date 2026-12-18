@@ -63,6 +63,11 @@ class ObservanceClassifier {
   static const List<String> _cardAssets = [
     'assets/images/diya_lamp.jpg',
     'assets/images/diya_lotus_kalash.jpg',
+    'assets/images/header_gopuram_sunrise.jpg',
+    'assets/images/header_river_temple.jpg',
+    'assets/images/header_dusk_aarti.jpg',
+    'assets/images/header_festival_lamps.jpg',
+    'assets/images/header_pournami_moon.jpg',
   ];
 
   /// Selects dedicated artwork for major festivals/observances (Diwali,
@@ -92,9 +97,28 @@ class ObservanceClassifier {
     return _allHeaders[seed % _allHeaders.length];
   }
 
-  /// Selects a varied card illustration seeded by [date] and [observances].
+  /// Selects festival-specific or date-varied illustration for the daily card.
   static String cardAssetForDay(DateTime date, List<String> observances) {
-    final seed = date.day + date.month + observances.length;
+    if (observances.any((o) => o.contains('தீபாவளி') || o.contains('தீபம்'))) {
+      return 'assets/images/header_diwali.jpg';
+    }
+    if (observances.any((o) =>
+        o.contains('தமிழ்ப் புத்தாண்டு') || o.contains('பொங்கல்'))) {
+      return 'assets/images/header_tamil_newyear.jpg';
+    }
+    if (observances.any((o) => o.contains('பிரதோஷம்') || o.contains('சிவராத்திரி'))) {
+      return 'assets/images/header_dusk_aarti.jpg';
+    }
+    if (observances.any((o) => o.contains('பௌர்ணமி') || o.contains('அமாவாசை'))) {
+      return 'assets/images/header_pournami_moon.jpg';
+    }
+    if (observances.any((o) => o.contains('ஏகாதசி') || o.contains('திருவோணம்'))) {
+      return 'assets/images/header_river_temple.jpg';
+    }
+    if (observances.any(isMajorFestival)) {
+      return 'assets/images/header_festival_lamps.jpg';
+    }
+    final seed = date.day * 17 + date.month * 29;
     return _cardAssets[seed % _cardAssets.length];
   }
 }

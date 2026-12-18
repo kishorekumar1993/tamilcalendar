@@ -597,24 +597,41 @@ class _SelectedDayHeritageCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          if (!isDark)
-            Positioned(
-              right: -6,
-              bottom: -6,
-              child: Opacity(
-                opacity: 0.92,
+          Positioned(
+            right: 12,
+            bottom: 12,
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF4A3B2F)
+                      : const Color(0xFFE0B152).withValues(alpha: 0.65),
+                  width: 1.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
                 child: Image.asset(
                   ObservanceClassifier.cardAssetForDay(
                     parsed,
                     record.observances,
                   ),
-                  width: 108,
-                  height: 108,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
             ),
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
