@@ -930,6 +930,7 @@ class _FestivalDetailSheet extends ConsumerWidget {
                       children: [
                         Image.asset(
                           ObservanceClassifier.assetForObservance(obs.name),
+                          cacheWidth: 720,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Container(
                             color: accent.withValues(alpha: 0.15),
@@ -1171,6 +1172,7 @@ class _FestivalRow extends StatelessWidget {
                 ObservanceClassifier.assetForObservance(obs.name),
                 width: 58,
                 height: 58,
+                cacheWidth: 180,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   width: 58,

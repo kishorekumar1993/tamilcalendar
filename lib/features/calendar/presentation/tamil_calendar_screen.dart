@@ -688,6 +688,7 @@ class _SelectedDayHeritageCard extends StatelessWidget {
                   child: Image.asset(
                     artwork,
                     key: ValueKey('day-art-${record.date}-$artwork'),
+                    cacheWidth: 720,
                     fit: BoxFit.cover,
                     alignment: const Alignment(0, -0.1),
                     errorBuilder: (_, _, _) => Container(
@@ -985,6 +986,7 @@ class _MonthlyObservanceList extends StatelessWidget {
                           ObservanceClassifier.assetForObservance(
                             displayNames.first,
                           ),
+                          cacheWidth: 160,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Container(
                             color: badgeColor.withValues(alpha: 0.12),

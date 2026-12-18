@@ -12,13 +12,20 @@ class PanchangamDatabase {
   PanchangamDatabase({Database? overrideDatabase}) : _db = overrideDatabase;
 
   Database? _db;
+  Future<Database>? _openFuture;
 
-  Future<Database> get database async {
+  Future<Database> get database {
     if (_db != null && _db!.isOpen) {
-      return _db!;
+      return Future.value(_db!);
     }
-    _db = await _openBundledDatabase();
-    return _db!;
+    return _openFuture ??= _openBundledDatabase().then((db) {
+      _db = db;
+      _openFuture = null;
+      return db;
+    }).catchError((Object e) {
+      _openFuture = null;
+      throw e;
+    });
   }
 
   Future<Database> _openBundledDatabase() async {
@@ -70,6 +77,7 @@ class PanchangamDatabase {
   }
 
   Future<void> close() async {
+    _openFuture = null;
     if (_db != null && _db!.isOpen) {
       await _db!.close();
       _db = null;

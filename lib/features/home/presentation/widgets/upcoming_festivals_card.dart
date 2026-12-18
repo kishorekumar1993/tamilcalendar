@@ -15,11 +15,15 @@ class UpcomingFestivalsCard extends StatelessWidget {
     required this.observances,
     required this.strings,
     required this.onSelectDate,
+    this.maxItems,
+    this.onViewAll,
   });
 
   final List<ObservanceModel> observances;
   final AppStrings strings;
   final ValueChanged<DateTime> onSelectDate;
+  final int? maxItems;
+  final VoidCallback? onViewAll;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +34,10 @@ class UpcomingFestivalsCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final visible = maxItems != null && observances.length > maxItems!
+        ? observances.take(maxItems!).toList()
+        : observances;
+
     return PremiumCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,17 +46,47 @@ class UpcomingFestivalsCard extends StatelessWidget {
             children: [
               Icon(Icons.temple_hindu_rounded, size: 18, color: cs.secondary),
               const SizedBox(width: 8),
-              Text(
-                strings.upcomingFestivals,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  strings.upcomingFestivals,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
+              if (onViewAll != null)
+                InkWell(
+                  onTap: onViewAll,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          strings.allFestivals,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: cs.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),
-          ...List.generate(observances.length, (i) {
-            final obs = observances[i];
+          ...List.generate(visible.length, (i) {
+            final obs = visible[i];
             final badgeColor = ObservanceClassifier.colorFor(obs.name);
             final parsed = DateTimeUtils.parseIsoDate(obs.date);
             final dayNum = parsed.day.toString().padLeft(2, '0');
@@ -69,6 +107,7 @@ class UpcomingFestivalsCard extends StatelessWidget {
                             ObservanceClassifier.assetForObservance(obs.name),
                             width: 46,
                             height: 46,
+                            cacheWidth: 160,
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) => Container(
                               width: 46,
@@ -144,7 +183,7 @@ class UpcomingFestivalsCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (i < observances.length - 1) const Divider(height: 6),
+                if (i < visible.length - 1) const Divider(height: 6),
               ],
             );
           }),

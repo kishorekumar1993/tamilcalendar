@@ -14,12 +14,14 @@ class DailyTimingsCard extends StatelessWidget {
     required this.panchangam,
     required this.strings,
     this.showMoonTimings = false,
+    this.compact = false,
     this.onViewAllMuhurtham,
   });
 
   final DailyPanchangamModel panchangam;
   final AppStrings strings;
   final bool showMoonTimings;
+  final bool compact;
   final VoidCallback? onViewAllMuhurtham;
 
   @override
@@ -98,7 +100,7 @@ class DailyTimingsCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-          if (panchangam.gowriNallaNeram.isNotEmpty) ...[
+          if (!compact && panchangam.gowriNallaNeram.isNotEmpty) ...[
             _TimingRow(
               label: strings.gowriNallaNeram,
               range: panchangam.gowriNallaNeram
@@ -114,38 +116,40 @@ class DailyTimingsCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-          _TimingRow(
-            label: strings.abhijitMuhurtham,
-            range: DateTimeUtils.formatTimeRange(
-              panchangam.abhijitStart,
-              panchangam.abhijitEnd,
+          if (!compact) ...[
+            _TimingRow(
+              label: strings.abhijitMuhurtham,
+              range: DateTimeUtils.formatTimeRange(
+                panchangam.abhijitStart,
+                panchangam.abhijitEnd,
+              ),
+              badge: strings.auspicious,
+              accentColor: auspiciousColor,
+              highlight: true,
+              isLive: isToday &&
+                  DateTimeUtils.isWithinWindow(
+                    now,
+                    panchangam.abhijitStart,
+                    panchangam.abhijitEnd,
+                  ),
             ),
-            badge: strings.auspicious,
-            accentColor: auspiciousColor,
-            highlight: true,
-            isLive: isToday &&
-                DateTimeUtils.isWithinWindow(
-                  now,
-                  panchangam.abhijitStart,
-                  panchangam.abhijitEnd,
-                ),
-          ),
-          const SizedBox(height: 8),
-          _TimingRow(
-            label: strings.brahmaMuhurtham,
-            range: DateTimeUtils.formatTimeRange(
-              panchangam.brahmaMuhurthamStart,
-              panchangam.brahmaMuhurthamEnd,
+            const SizedBox(height: 8),
+            _TimingRow(
+              label: strings.brahmaMuhurtham,
+              range: DateTimeUtils.formatTimeRange(
+                panchangam.brahmaMuhurthamStart,
+                panchangam.brahmaMuhurthamEnd,
+              ),
+              badge: strings.auspicious,
+              accentColor: auspiciousColor,
+              isLive: isToday &&
+                  DateTimeUtils.isWithinWindow(
+                    now,
+                    panchangam.brahmaMuhurthamStart,
+                    panchangam.brahmaMuhurthamEnd,
+                  ),
             ),
-            badge: strings.auspicious,
-            accentColor: auspiciousColor,
-            isLive: isToday &&
-                DateTimeUtils.isWithinWindow(
-                  now,
-                  panchangam.brahmaMuhurthamStart,
-                  panchangam.brahmaMuhurthamEnd,
-                ),
-          ),
+          ],
           const Divider(height: 18),
           _TimingRow(
             label: strings.rahuKalam,
@@ -194,7 +198,7 @@ class DailyTimingsCard extends StatelessWidget {
                   panchangam.kuligaiEnd,
                 ),
           ),
-          if (panchangam.durMuhurtham.isNotEmpty) ...[
+          if (!compact && panchangam.durMuhurtham.isNotEmpty) ...[
             const SizedBox(height: 10),
             _TimingRow(
               label: strings.durMuhurtham,
@@ -209,7 +213,7 @@ class DailyTimingsCard extends StatelessWidget {
                   ),
             ),
           ],
-          if (panchangam.varjyam.isNotEmpty) ...[
+          if (!compact && panchangam.varjyam.isNotEmpty) ...[
             const SizedBox(height: 10),
             _TimingRow(
               label: strings.varjyam,

@@ -108,6 +108,7 @@ class PanchangamHeroCard extends StatelessWidget {
                       child: Image.asset(
                         artwork,
                         key: ValueKey('home-hero-${panchangam.date}-$artwork'),
+                        cacheWidth: 720,
                         fit: BoxFit.cover,
                         alignment: const Alignment(0, -0.15),
                         errorBuilder: (_, _, _) => Container(color: topCrimson),

@@ -17,6 +17,11 @@ class PanchangamRepository {
   List<LocationModel>? _cachedLocations;
   Map<String, String>? _cachedMetadata;
   final Map<String, DailyPanchangamModel> _dailyCache = {};
+  final Map<String, List<DailyPanchangamModel>> _monthCache = {};
+  final Map<int, List<ObservanceModel>> _allObservancesCache = {};
+  final Map<String, List<HolidayModel>> _holidaysCache = {};
+  List<MuhurthamCategoryModel>? _cachedMuhurthamCategories;
+  final Map<String, List<MuhurthamDateModel>> _muhurthamDatesCache = {};
 
   /// Returns all configured locations from the `locations` table.
   Future<List<LocationModel>> getLocations() async {
@@ -67,23 +72,24 @@ class PanchangamRepository {
       return null;
     }
 
-    final obsRows = await db.query(
-      'observances',
-      columns: ['name'],
-      where: 'location_id = ? AND date = ?',
-      whereArgs: [locationId, dateStr],
-    );
+    final results = await Future.wait([
+      db.query(
+        'observances',
+        columns: ['name'],
+        where: 'location_id = ? AND date = ?',
+        whereArgs: [locationId, dateStr],
+      ),
+      db.query(
+        'timeline_events',
+        where: 'location_id = ? AND date = ?',
+        whereArgs: [locationId, dateStr],
+        orderBy: 'id ASC',
+      ),
+    ]);
     final observances =
-        obsRows.map((r) => r['name'] as String).toList(growable: false);
-
-    final timelineRows = await db.query(
-      'timeline_events',
-      where: 'location_id = ? AND date = ?',
-      whereArgs: [locationId, dateStr],
-      orderBy: 'id ASC',
-    );
+        results[0].map((r) => r['name'] as String).toList(growable: false);
     final timelineEvents =
-        timelineRows.map(TimelineEventModel.fromMap).toList(growable: false);
+        results[1].map(TimelineEventModel.fromMap).toList(growable: false);
 
     final model = DailyPanchangamModel.fromMap(
       dailyRows.first,
@@ -101,23 +107,33 @@ class PanchangamRepository {
     required int year,
     required int month,
   }) async {
+    final monthKey = '$locationId:$year:${month.toString().padLeft(2, '0')}';
+    final cached = _monthCache[monthKey];
+    if (cached != null) {
+      return cached;
+    }
+
     final prefix = '$year-${month.toString().padLeft(2, '0')}-%';
     final db = await _databaseHelper.database;
 
-    final dailyRows = await db.query(
-      'daily_panchangam',
-      where: 'location_id = ? AND date LIKE ?',
-      whereArgs: [locationId, prefix],
-      orderBy: 'date ASC',
-    );
+    final results = await Future.wait([
+      db.query(
+        'daily_panchangam',
+        where: 'location_id = ? AND date LIKE ?',
+        whereArgs: [locationId, prefix],
+        orderBy: 'date ASC',
+      ),
+      db.query(
+        'observances',
+        columns: ['date', 'name'],
+        where: 'location_id = ? AND date LIKE ?',
+        whereArgs: [locationId, prefix],
+        orderBy: 'date ASC, name ASC',
+      ),
+    ]);
 
-    final obsRows = await db.query(
-      'observances',
-      columns: ['date', 'name'],
-      where: 'location_id = ? AND date LIKE ?',
-      whereArgs: [locationId, prefix],
-      orderBy: 'date ASC, name ASC',
-    );
+    final dailyRows = results[0];
+    final obsRows = results[1];
 
     final obsByDate = <String, List<String>>{};
     for (final row in obsRows) {
@@ -126,13 +142,15 @@ class PanchangamRepository {
       obsByDate.putIfAbsent(d, () => []).add(n);
     }
 
-    return dailyRows.map((row) {
+    final list = dailyRows.map((row) {
       final dateStr = row['date'] as String;
       return DailyPanchangamModel.fromMap(
         row,
         observances: obsByDate[dateStr] ?? const [],
       );
     }).toList(growable: false);
+    _monthCache[monthKey] = list;
+    return list;
   }
 
   /// Returns upcoming observances strictly after [fromDate] (or on/after if
@@ -167,6 +185,10 @@ class PanchangamRepository {
   Future<List<ObservanceModel>> getAllObservances({
     required int locationId,
   }) async {
+    final cached = _allObservancesCache[locationId];
+    if (cached != null) {
+      return cached;
+    }
     final db = await _databaseHelper.database;
     final rows = await db.rawQuery(
       '''
@@ -180,11 +202,18 @@ class PanchangamRepository {
       ''',
       [locationId],
     );
-    return rows.map(ObservanceModel.fromMap).toList(growable: false);
+    final list = rows.map(ObservanceModel.fromMap).toList(growable: false);
+    _allObservancesCache[locationId] = list;
+    return list;
   }
 
   /// Returns National, Government, and Religious holidays from `holidays`.
   Future<List<HolidayModel>> getHolidays({String? category}) async {
+    final key = category ?? '__all__';
+    final cached = _holidaysCache[key];
+    if (cached != null) {
+      return cached;
+    }
     final db = await _databaseHelper.database;
     final rows = await db.query(
       'holidays',
@@ -192,14 +221,21 @@ class PanchangamRepository {
       whereArgs: category != null ? [category] : null,
       orderBy: 'date ASC, id ASC',
     );
-    return rows.map(HolidayModel.fromMap).toList(growable: false);
+    final list = rows.map(HolidayModel.fromMap).toList(growable: false);
+    _holidaysCache[key] = list;
+    return list;
   }
 
   /// Returns all Subha Muhurtham occasion categories.
   Future<List<MuhurthamCategoryModel>> getMuhurthamCategories() async {
+    if (_cachedMuhurthamCategories != null) {
+      return _cachedMuhurthamCategories!;
+    }
     final db = await _databaseHelper.database;
     final rows = await db.query('muhurtham_categories', orderBy: 'rowid ASC');
-    return rows.map(MuhurthamCategoryModel.fromMap).toList(growable: false);
+    _cachedMuhurthamCategories =
+        rows.map(MuhurthamCategoryModel.fromMap).toList(growable: false);
+    return _cachedMuhurthamCategories!;
   }
 
   /// Returns available Muhurtham dates for [categorySlug] joined with
@@ -208,6 +244,11 @@ class PanchangamRepository {
     required String categorySlug,
     required int locationId,
   }) async {
+    final key = '$locationId:$categorySlug';
+    final cached = _muhurthamDatesCache[key];
+    if (cached != null) {
+      return cached;
+    }
     final db = await _databaseHelper.database;
     final rows = await db.rawQuery(
       '''
@@ -223,6 +264,8 @@ class PanchangamRepository {
       ''',
       [locationId, categorySlug],
     );
-    return rows.map(MuhurthamDateModel.fromMap).toList(growable: false);
+    final list = rows.map(MuhurthamDateModel.fromMap).toList(growable: false);
+    _muhurthamDatesCache[key] = list;
+    return list;
   }
 }

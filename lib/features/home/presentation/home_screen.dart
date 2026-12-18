@@ -111,20 +111,23 @@ class HomeScreen extends ConsumerWidget {
                       panchangam: panchangam,
                       strings: strings,
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     DailyTimingsCard(
                       panchangam: panchangam,
                       strings: strings,
-                      showMoonTimings: true,
+                      showMoonTimings: false,
+                      compact: true,
                       onViewAllMuhurtham: () => context.push('/muhurtham'),
                     ),
-                    const SizedBox(height: 16),
-                    _SubhaMuhurthamQuickSection(strings: strings),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
+                    _SubhaMuhurthamBanner(strings: strings),
+                    const SizedBox(height: 14),
                     upcomingAsync.whenOrNull(
                           data: (observances) => UpcomingFestivalsCard(
                             observances: observances,
                             strings: strings,
+                            maxItems: 3,
+                            onViewAll: () => context.go('/festivals'),
                             onSelectDate: (date) => ref
                                 .read(selectedDateProvider.notifier)
                                 .setDate(date),
@@ -144,106 +147,63 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _SubhaMuhurthamQuickSection extends StatelessWidget {
-  const _SubhaMuhurthamQuickSection({required this.strings});
+class _SubhaMuhurthamBanner extends StatelessWidget {
+  const _SubhaMuhurthamBanner({required this.strings});
 
   final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
-    final occasions = [
-      (
-        strings.isTamil ? 'திருமணம்' : 'Marriage',
-        'marriage',
-        Icons.favorite_rounded,
-        const Color(0xFF8B1E24),
-      ),
-      (
-        strings.isTamil ? 'கிரகப்பிரவேசம்' : 'Housewarming',
-        'housewarming',
-        Icons.home_rounded,
-        const Color(0xFF137342),
-      ),
-      (
-        strings.isTamil ? 'வாகன பூஜை' : 'Vehicle',
-        'vehicle_purchase',
-        Icons.directions_car_rounded,
-        const Color(0xFF00796B),
-      ),
-      (
-        strings.isTamil ? 'தொழில்' : 'Business',
-        'business_opening',
-        Icons.storefront_rounded,
-        const Color(0xFF1565C0),
-      ),
-    ];
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionTitle(
-          title: strings.isTamil ? 'சுபமுகூர்த்தம் 2027' : 'Subha Muhurtham 2027',
-          trailing: InkWell(
-            onTap: () => context.push('/subha-muhurtham'),
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text(
-                strings.allFestivals,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
+    return InkWell(
+      onTap: () => context.push('/subha-muhurtham'),
+      borderRadius: BorderRadius.circular(18),
+      child: PremiumCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            IconBadge(
+              icon: Icons.favorite_rounded,
+              color: cs.primary,
+              size: 40,
+              iconSize: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.isTamil
+                        ? 'சுபமுகூர்த்தம் 2027'
+                        : 'Subha Muhurtham 2027',
+                    style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: List.generate(occasions.length, (i) {
-            final o = occasions[i];
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: i < occasions.length - 1 ? 8 : 0),
-                child: InkWell(
-                  onTap: () => context.push('/subha-muhurtham?slug=${o.$2}'),
-                  borderRadius: BorderRadius.circular(16),
-                  child: PremiumCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 11,
-                    ),
-                    borderRadius: 16,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconBadge(
-                          icon: o.$3,
-                          color: o.$4,
-                          size: 36,
-                          iconSize: 18,
-                        ),
-                        const SizedBox(height: 6),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            o.$1,
-                            maxLines: 1,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    strings.isTamil
+                        ? 'திருமணம் • கிரகப்பிரவேசம் • சுப நாட்கள்'
+                        : 'Marriage • Housewarming • Auspicious Dates',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
-                ),
+                ],
               ),
-            );
-          }),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: cs.primary,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
