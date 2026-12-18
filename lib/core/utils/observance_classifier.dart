@@ -55,7 +55,7 @@ class ObservanceClassifier {
   static const List<String> _defaultScenes = [
     'assets/images/header_gopuram_sunrise.jpg',
     'assets/images/header_river_temple.jpg',
-    'assets/images/header_dusk_aarti.jpg',
+    'assets/images/header_margazhi_dawn.jpg',
     'assets/images/header_festival_lamps.jpg',
     'assets/images/header_pournami_moon.jpg',
   ];
