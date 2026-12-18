@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/date_time_utils.dart';
+import '../../../../core/utils/observance_classifier.dart';
 import '../../../../data/models/daily_panchangam_model.dart';
 
 /// Signature heritage hero card with maroon-gold border, sunrise/sunset strip,
@@ -32,6 +33,10 @@ class PanchangamHeroCard extends StatelessWidget {
     final gradientColors = isDark
         ? const [Color(0xFF5D1419), Color(0xFF3A1612)]
         : const [Color(0xFF8E1822), Color(0xFF630D14), Color(0xFF8C3B19)];
+    final artwork = ObservanceClassifier.headerAssetForDay(
+      selectedDate,
+      panchangam.observances,
+    );
 
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -83,66 +88,121 @@ class PanchangamHeroCard extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Date-driven artwork banner: changes with the selected day.
+              SizedBox(
+                height: 136,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: InkWell(
-                          onTap: onPickDate,
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: const Color(0xFFFFDE95)
-                                    .withValues(alpha: 0.35),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.calendar_today_rounded,
-                                  size: 13,
-                                  color: Color(0xFFFFDE95),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  DateTimeUtils.formatDisplayDate(selectedDate),
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 350),
+                      switchInCurve: Curves.easeOut,
+                      switchOutCurve: Curves.easeIn,
+                      layoutBuilder: (currentChild, previousChildren) => Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ...previousChildren,
+                          if (currentChild != null) currentChild,
+                        ],
+                      ),
+                      child: Image.asset(
+                        artwork,
+                        key: ValueKey(
+                          'home-art-${selectedDate.toIso8601String()}-$artwork',
+                        ),
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0, 0.05),
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: 0.30),
+                            Colors.black.withValues(alpha: 0.0),
+                            isDark
+                                ? const Color(0xFF5D1419)
+                                : const Color(0xFF8E1822),
+                          ],
+                          stops: const [0.0, 0.45, 1.0],
                         ),
                       ),
                     ),
-                    _DayNavButton(
-                      icon: Icons.chevron_left_rounded,
-                      onPressed: canGoPrev ? onPreviousDay : null,
-                    ),
-                    const SizedBox(width: 8),
-                    _DayNavButton(
-                      icon: Icons.chevron_right_rounded,
-                      onPressed: canGoNext ? onNextDay : null,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: InkWell(
+                                onTap: onPickDate,
+                                borderRadius: BorderRadius.circular(20),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.34),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: const Color(0xFFFFDE95)
+                                          .withValues(alpha: 0.55),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.calendar_today_rounded,
+                                        size: 13,
+                                        color: Color(0xFFFFDE95),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        DateTimeUtils.formatDisplayDate(
+                                          selectedDate,
+                                        ),
+                                        style: theme.textTheme.labelMedium
+                                            ?.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          _DayNavButton(
+                            icon: Icons.chevron_left_rounded,
+                            onPressed: canGoPrev ? onPreviousDay : null,
+                          ),
+                          const SizedBox(width: 8),
+                          _DayNavButton(
+                            icon: Icons.chevron_right_rounded,
+                            onPressed: canGoNext ? onNextDay : null,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+                child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -285,6 +345,8 @@ class PanchangamHeroCard extends StatelessWidget {
                 ],
               ],
             ),
+          ),
+            ],
           ),
         ],
       ),
