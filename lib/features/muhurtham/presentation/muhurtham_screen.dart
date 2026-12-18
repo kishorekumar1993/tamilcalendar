@@ -6,7 +6,6 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../shared/widgets/compact_date_bar.dart';
-import '../../../shared/widgets/location_selector_chip.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 /// Screen 5: Muhurtham and Timings clearly differentiating auspicious
@@ -26,8 +25,28 @@ class MuhurthamScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings.muhurthamTab),
-        actions: const [LocationSelectorChip()],
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              strings.muhurthamTitle,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: isDark
+                        ? const Color(0xFFFFE4B5)
+                        : const Color(0xFF6B0F17),
+                  ),
+            ),
+            Text(
+              strings.muhurthamSubtitle,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontSize: 10.5,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ],
+        ),
       ),
       body: dailyAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

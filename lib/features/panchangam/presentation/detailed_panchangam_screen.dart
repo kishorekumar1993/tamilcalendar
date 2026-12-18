@@ -28,6 +28,9 @@ class DetailedPanchangamScreen extends ConsumerWidget {
         children: [
           HeritageHeader(
             activeRoute: '/panchangam',
+            title: strings.panchangamTitle,
+            subtitle: strings.panchangamSubtitle,
+            icon: Icons.auto_stories_rounded,
             trailingAction: IconButton(
               tooltip: strings.muhurthamTab,
               icon: const Icon(Icons.schedule_rounded),

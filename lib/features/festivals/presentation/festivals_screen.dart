@@ -7,6 +7,7 @@ import '../../../app/providers/app_providers.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../core/utils/observance_classifier.dart';
+import '../../../data/models/daily_panchangam_model.dart';
 import '../../../data/models/observance_model.dart';
 import '../../../data/services/ad_service.dart';
 import '../../../shared/widgets/heritage_header.dart';
@@ -46,7 +47,12 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
     return Scaffold(
       body: Column(
         children: [
-          const HeritageHeader(activeRoute: '/festivals'),
+          HeritageHeader(
+            activeRoute: '/festivals',
+            title: strings.festivalsTitle,
+            subtitle: strings.festivalsSubtitle,
+            icon: Icons.temple_hindu_rounded,
+          ),
           Expanded(
             child: obsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -157,7 +163,7 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
               Expanded(
                 child: grouped.isEmpty
                     ? Center(
@@ -203,89 +209,10 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
                                 child: Column(
                                   children: List.generate(items.length, (i) {
                                     final obs = items[i];
-                                    final badgeColor =
-                                        ObservanceClassifier.colorFor(obs.name);
                                     return Column(
                                       children: [
-                                        ListTile(
-                                          leading: SizedBox(
-                                            width: 112,
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Container(
-                                                  width: 52,
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                    vertical: 7,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color: badgeColor.withValues(
-                                                      alpha: 0.12,
-                                                    ),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      12,
-                                                    ),
-                                                  ),
-                                                  child: Text(
-                                                    DateTimeUtils
-                                                        .formatShortDate(
-                                                      obs.date,
-                                                    ),
-                                                    textAlign:
-                                                        TextAlign.center,
-                                                    style: Theme.of(context)
-                                                        .textTheme
-                                                        .labelMedium
-                                                        ?.copyWith(
-                                                          color: badgeColor,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                          fontFeatures: const [
-                                                            FontFeature
-                                                                .tabularFigures(),
-                                                          ],
-                                                        ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                ClipRRect(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  child: Image.asset(
-                                                    ObservanceClassifier
-                                                        .assetForObservance(
-                                                      obs.name,
-                                                    ),
-                                                    width: 46,
-                                                    height: 46,
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder:
-                                                        (_, _, _) =>
-                                                            const SizedBox
-                                                                .shrink(),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          title: Text(
-                                            obs.name,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                          subtitle: Text(
-                                            '${obs.tamilMonthName ?? ''} ${obs.tamilDay ?? ''} • ${obs.tithiName ?? ''} (${obs.tithiPaksha ?? ''})',
-                                          ),
-                                          trailing: Icon(
-                                            ObservanceClassifier.iconFor(
-                                              obs.name,
-                                            ),
-                                            size: 20,
-                                            color: badgeColor,
-                                          ),
+                                        _FestivalRow(
+                                          obs: obs,
                                           onTap: () => _showFestivalDetail(
                                             context,
                                             obs,
@@ -320,92 +247,415 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
     ObservanceModel obs,
     AppStrings strings,
   ) {
-    final parsed = DateTimeUtils.parseIsoDate(obs.date);
-    final accent = ObservanceClassifier.colorFor(obs.name);
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
-      builder: (sheetCtx) {
-        final theme = Theme.of(sheetCtx);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: Image.asset(
-                  ObservanceClassifier.assetForObservance(obs.name),
-                  width: double.infinity,
-                  height: 150,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  IconBadge(
-                    icon: ObservanceClassifier.iconFor(obs.name),
-                    color: accent,
-                    size: 44,
-                    iconSize: 22,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      obs.name,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+      builder: (_) => _FestivalDetailSheet(obs: obs, strings: strings),
+    );
+  }
+}
+
+class _FestivalDetailSheet extends ConsumerWidget {
+  const _FestivalDetailSheet({
+    required this.obs,
+    required this.strings,
+  });
+
+  final ObservanceModel obs;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final parsed = DateTimeUtils.parseIsoDate(obs.date);
+    final accent = ObservanceClassifier.colorFor(obs.name);
+    final isMajor = ObservanceClassifier.isMajorFestival(obs.name);
+    final locationId = ref.watch(selectedLocationIdProvider);
+    final repo = ref.watch(panchangamRepositoryProvider);
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: FutureBuilder<DailyPanchangamModel?>(
+          future: repo.getDailyPanchangam(locationId: locationId, date: parsed),
+          builder: (context, snapshot) {
+            final day = snapshot.data;
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Hero Artwork with gradient overlay & title
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: SizedBox(
+                    height: 170,
+                    width: double.infinity,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          ObservanceClassifier.assetForObservance(obs.name),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            color: accent.withValues(alpha: 0.15),
+                          ),
+                        ),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color(0x22000000),
+                                Color(0xCC000000),
+                              ],
+                              stops: [0.3, 1.0],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: accent.withValues(alpha: 0.9),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  isMajor
+                                      ? strings.majorFestivals
+                                      : strings.vrathamDays,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                obs.name,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${DateTimeUtils.formatDisplayDate(parsed)}'
+                                '${day != null ? ' • ${day.weekdayTamil}' : ''}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: const Color(0xFFFFE3A3),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Structured Info Card
+                PremiumCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    children: [
+                      _DetailInfoRow(
+                        icon: Icons.calendar_month_rounded,
+                        color: cs.primary,
+                        label: strings.isTamil ? 'தமிழ் தேதி' : 'Tamil Date',
+                        value: day != null
+                            ? '${day.tamilMonthName} ${day.tamilDay}, ${day.tamilYearName}'
+                            : '${obs.tamilMonthName ?? ''} ${obs.tamilDay ?? ''}',
+                      ),
+                      const Divider(height: 16),
+                      _DetailInfoRow(
+                        icon: Icons.brightness_3_rounded,
+                        color: cs.secondary,
+                        label: strings.tithi,
+                        value: day != null
+                            ? '${day.tithiName} (${day.tithiPaksha})'
+                            : '${obs.tithiName ?? ''} (${obs.tithiPaksha ?? ''})',
+                      ),
+                      if (day != null) ...[
+                        const Divider(height: 16),
+                        _DetailInfoRow(
+                          icon: Icons.stars_rounded,
+                          color: const Color(0xFF137342),
+                          label: strings.nakshatram,
+                          value: '${day.nakshatraName} (${strings.pada} ${day.nakshatraPada})',
+                        ),
+                        const Divider(height: 16),
+                        _DetailInfoRow(
+                          icon: Icons.wb_sunny_rounded,
+                          color: const Color(0xFFD98218),
+                          label: '${strings.sunrise} / ${strings.sunset}',
+                          value:
+                              '${DateTimeUtils.formatTime(day.sunrise)} • ${DateTimeUtils.formatTime(day.sunset)}',
+                        ),
+                        const Divider(height: 16),
+                        _DetailInfoRow(
+                          icon: Icons.schedule_rounded,
+                          color: cs.error,
+                          label: strings.rahuKalam,
+                          value: DateTimeUtils.formatTimeRange(
+                            day.rahuKalamStart,
+                            day.rahuKalamEnd,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+
+                if (day != null && day.observances.length > 1) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: day.observances.map((name) {
+                      final chipColor = ObservanceClassifier.colorFor(name);
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: chipColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          name,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: chipColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      );
+                    }).toList(),
                   ),
                 ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                DateTimeUtils.formatDisplayDate(parsed),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 6),
-              if (obs.tamilMonthName != null && obs.tamilDay != null)
-                Text(
-                  '${obs.tamilMonthName} ${obs.tamilDay}',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              if (obs.tithiName != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    '${strings.tithi}: ${obs.tithiName} (${obs.tithiPaksha ?? ''})',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          ref
+                              .read(calendarMonthProvider.notifier)
+                              .setYearMonth(parsed.year, parsed.month);
+                          ref
+                              .read(selectedDateProvider.notifier)
+                              .setDate(parsed);
+                          context.go('/calendar');
+                        },
+                        icon: const Icon(Icons.calendar_month_rounded),
+                        label: Text(strings.calendarTab),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          ref
+                              .read(selectedDateProvider.notifier)
+                              .setDate(parsed);
+                          context.go('/panchangam');
+                        },
+                        icon: const Icon(Icons.auto_stories_rounded),
+                        label: Text(strings.panchangamTab),
+                      ),
+                    ),
+                  ],
                 ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(sheetCtx).pop();
-                    ref.read(selectedDateProvider.notifier).setDate(parsed);
-                    context.go('/panchangam');
-                  },
-                  icon: const Icon(Icons.auto_stories_rounded),
-                  label: Text(strings.viewDayPanchangam),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailInfoRow extends StatelessWidget {
+  const _DetailInfoRow({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        IconBadge(icon: icon, color: color, size: 32, iconSize: 16),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                value,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
           ),
-        );
-      },
+        ),
+      ],
+    );
+  }
+}
+
+class _FestivalRow extends StatelessWidget {
+  const _FestivalRow({
+    required this.obs,
+    required this.onTap,
+  });
+
+  final ObservanceModel obs;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final badgeColor = ObservanceClassifier.colorFor(obs.name);
+    final parsed = DateTimeUtils.parseIsoDate(obs.date);
+    final dayNum = parsed.day.toString().padLeft(2, '0');
+    final monthShort = DateFormat('MMM').format(parsed).toUpperCase();
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset(
+                ObservanceClassifier.assetForObservance(obs.name),
+                width: 58,
+                height: 58,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Container(
+                  width: 58,
+                  height: 58,
+                  color: badgeColor.withValues(alpha: 0.14),
+                  child: Icon(
+                    ObservanceClassifier.iconFor(obs.name),
+                    color: badgeColor,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    obs.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${obs.tamilMonthName ?? ''} ${obs.tamilDay ?? ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (obs.tithiName != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      '${obs.tithiName} • ${obs.tithiPaksha ?? ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              width: 48,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                color: badgeColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: badgeColor.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    dayNum,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: badgeColor,
+                      fontWeight: FontWeight.w900,
+                      height: 1.1,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  Text(
+                    monthShort,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 10,
+                      color: badgeColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

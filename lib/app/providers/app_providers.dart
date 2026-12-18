@@ -109,28 +109,48 @@ final selectedDateProvider = NotifierProvider<SelectedDateNotifier, DateTime>(
   SelectedDateNotifier.new,
 );
 
-/// Selected month (1..12 in 2026) for Screen 3: Tamil Calendar.
-class CalendarMonthNotifier extends Notifier<int> {
+/// Selected month (`DateTime(year, month, 1)`) in 2026..2029 for Tamil Calendar.
+class CalendarMonthNotifier extends Notifier<DateTime> {
   @override
-  int build() {
-    return ref.read(selectedDateProvider).month;
+  DateTime build() {
+    final d = ref.read(selectedDateProvider);
+    return DateTime(d.year, d.month, 1);
   }
 
-  void setMonth(int month) {
-    if (month < 1 || month > 12) return;
-    state = month;
+  void setYearMonth(int year, int month) {
+    if (year < AppConstants.minSupportedYear ||
+        year > AppConstants.maxSupportedYear ||
+        month < 1 ||
+        month > 12) {
+      return;
+    }
+    state = DateTime(year, month, 1);
   }
+
+  void setYear(int year) => setYearMonth(year, state.month);
+
+  void setMonth(int month) => setYearMonth(state.year, month);
 
   void previousMonth() {
-    if (state > 1) state = state - 1;
+    if (state.year == AppConstants.minSupportedYear && state.month == 1) {
+      return;
+    }
+    state = state.month == 1
+        ? DateTime(state.year - 1, 12, 1)
+        : DateTime(state.year, state.month - 1, 1);
   }
 
   void nextMonth() {
-    if (state < 12) state = state + 1;
+    if (state.year == AppConstants.maxSupportedYear && state.month == 12) {
+      return;
+    }
+    state = state.month == 12
+        ? DateTime(state.year + 1, 1, 1)
+        : DateTime(state.year, state.month + 1, 1);
   }
 }
 
-final calendarMonthProvider = NotifierProvider<CalendarMonthNotifier, int>(
+final calendarMonthProvider = NotifierProvider<CalendarMonthNotifier, DateTime>(
   CalendarMonthNotifier.new,
 );
 
@@ -216,11 +236,11 @@ final monthPanchangamProvider =
     FutureProvider<List<DailyPanchangamModel>>((ref) async {
   final repo = ref.watch(panchangamRepositoryProvider);
   final locationId = ref.watch(selectedLocationIdProvider);
-  final month = ref.watch(calendarMonthProvider);
+  final ym = ref.watch(calendarMonthProvider);
   return repo.getMonthPanchangam(
     locationId: locationId,
-    year: AppConstants.supportedYear,
-    month: month,
+    year: ym.year,
+    month: ym.month,
   );
 });
 

@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/providers/app_providers.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/heritage_header.dart';
 import '../../../shared/widgets/premium_card.dart';
 
-/// Screen 6: Settings (Language, Default Location, Theme, Notifications,
-/// About Application, and Database Version from SQLite metadata).
+/// Screen 6: Settings (Language, Theme, Notifications, About Application,
+/// and Database Version from SQLite metadata).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -16,19 +17,23 @@ class SettingsScreen extends ConsumerWidget {
     final lang = ref.watch(languageProvider);
     final strings = AppStrings(lang);
     final themeMode = ref.watch(themeModeProvider);
-    final locationsAsync = ref.watch(locationsProvider);
-    final selectedLocationId = ref.watch(selectedLocationIdProvider);
     final notifPrefs = ref.watch(notificationPrefsProvider);
     final metadataAsync = ref.watch(dbMetadataProvider);
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.settingsTab),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      body: Column(
         children: [
+          HeritageHeader(
+            activeRoute: '/settings',
+            title: strings.settingsTab,
+            subtitle: strings.settingsSubtitle,
+            icon: Icons.settings_rounded,
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+              children: [
           _SectionLabel(strings.language),
           PremiumCard(
             padding: const EdgeInsets.all(14),
@@ -47,48 +52,6 @@ class SettingsScreen extends ConsumerWidget {
               onSelectionChanged: (sel) {
                 ref.read(languageProvider.notifier).setLanguage(sel.first);
               },
-            ),
-          ),
-          const SizedBox(height: 18),
-          _SectionLabel(strings.defaultLocation),
-          PremiumCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: locationsAsync.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              error: (e, _) => ListTile(title: Text('Error: $e')),
-              data: (locations) => RadioGroup<int>(
-                groupValue: selectedLocationId,
-                onChanged: (val) {
-                  if (val != null) {
-                    ref
-                        .read(selectedLocationIdProvider.notifier)
-                        .setLocationId(val);
-                  }
-                },
-                child: Column(
-                  children: List.generate(locations.length, (i) {
-                    final loc = locations[i];
-                    return Column(
-                      children: [
-                        RadioListTile<int>(
-                          value: loc.id,
-                          title: Text(
-                            loc.city,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          subtitle: Text(
-                            '${loc.latitude.toStringAsFixed(4)}° N, ${loc.longitude.toStringAsFixed(4)}° E • ${loc.timezone}',
-                          ),
-                        ),
-                        if (i < locations.length - 1) const Divider(height: 1),
-                      ],
-                    );
-                  }),
-                ),
-              ),
             ),
           ),
           const SizedBox(height: 18),
@@ -192,7 +155,11 @@ class SettingsScreen extends ConsumerWidget {
                     strings.appTitle,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: const Text('Version 1.0.0 • Offline Drik Ganita'),
+                  subtitle: Text(
+                    strings.isTamil
+                        ? 'பதிப்பு 1.0.0 • தமிழ்நாடு (பொது)'
+                        : 'Version 1.0.0 • Tamil Nadu (Common)',
+                  ),
                 ),
                 const Divider(height: 1),
                 metadataAsync.when(
@@ -214,6 +181,9 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
           ),
         ],
       ),

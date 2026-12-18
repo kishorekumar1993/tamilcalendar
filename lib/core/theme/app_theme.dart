@@ -68,7 +68,6 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardLight,
         elevation: 0,
-        height: 70,
         indicatorColor: primaryLight.withValues(alpha: 0.12),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -141,7 +140,6 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardDark,
         elevation: 0,
-        height: 70,
         indicatorColor: primaryDark.withValues(alpha: 0.16),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {

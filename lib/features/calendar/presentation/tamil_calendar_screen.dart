@@ -36,17 +36,28 @@ class TamilCalendarScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppStrings(ref.watch(languageProvider));
-    final month = ref.watch(calendarMonthProvider);
+    final ym = ref.watch(calendarMonthProvider);
+    final year = ym.year;
+    final month = ym.month;
     final selectedDate = ref.watch(selectedDateProvider);
     final monthAsync = ref.watch(monthPanchangamProvider);
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final today = DateTimeUtils.dateOnly(DateTime.now());
+    final canPrevMonth =
+        !(year == AppConstants.minSupportedYear && month == 1);
+    final canNextMonth =
+        !(year == AppConstants.maxSupportedYear && month == 12);
 
     return Scaffold(
       body: Column(
         children: [
-          const HeritageHeader(activeRoute: '/calendar'),
+          HeritageHeader(
+            activeRoute: '/calendar',
+            title: strings.calendarTitle,
+            subtitle: strings.calendarSubtitle,
+            icon: Icons.calendar_month_rounded,
+          ),
           Expanded(
             child: monthAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -56,8 +67,7 @@ class TamilCalendarScreen extends ConsumerWidget {
                   return Center(child: Text(strings.noDataForDate));
                 }
 
-                final firstEnglishDate =
-                    DateTime(AppConstants.supportedYear, month, 1);
+                final firstEnglishDate = DateTime(year, month, 1);
                 final englishMonthTitle =
                     DateFormat('MMMM yyyy').format(firstEnglishDate);
 
@@ -74,8 +84,7 @@ class TamilCalendarScreen extends ConsumerWidget {
                 };
 
                 final selectedInMonth =
-                    selectedDate.year == AppConstants.supportedYear &&
-                            selectedDate.month == month
+                    selectedDate.year == year && selectedDate.month == month
                         ? byDay[selectedDate.day]
                         : days.first;
 
@@ -133,7 +142,7 @@ class TamilCalendarScreen extends ConsumerWidget {
                         children: [
                           _BannerArrowButton(
                             icon: Icons.chevron_left_rounded,
-                            onPressed: month > 1
+                            onPressed: canPrevMonth
                                 ? () => ref
                                     .read(calendarMonthProvider.notifier)
                                     .previousMonth()
@@ -170,7 +179,7 @@ class TamilCalendarScreen extends ConsumerWidget {
                           ),
                           _BannerArrowButton(
                             icon: Icons.chevron_right_rounded,
-                            onPressed: month < 12
+                            onPressed: canNextMonth
                                 ? () => ref
                                     .read(calendarMonthProvider.notifier)
                                     .nextMonth()
@@ -180,6 +189,66 @@ class TamilCalendarScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
+
+                    // Quick 1-tap Year pills (2026 - 2029)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        AppConstants.maxSupportedYear -
+                            AppConstants.minSupportedYear +
+                            1,
+                        (idx) {
+                          final y = AppConstants.minSupportedYear + idx;
+                          final isCurrentYear = y == year;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: InkWell(
+                              onTap: () => ref
+                                  .read(calendarMonthProvider.notifier)
+                                  .setYear(y),
+                              borderRadius: BorderRadius.circular(14),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isCurrentYear
+                                      ? const Color(0xFF8B1E24)
+                                      : (isDark
+                                          ? const Color(0xFF211B18)
+                                          : const Color(0xFFFFFBF4)),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: isCurrentYear
+                                        ? const Color(0xFFE0B152)
+                                        : (isDark
+                                            ? const Color(0xFF3A302A)
+                                            : const Color(0xFFE6D6BE)),
+                                  ),
+                                ),
+                                child: Text(
+                                  '$y',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        color: isCurrentYear
+                                            ? Colors.white
+                                            : cs.onSurfaceVariant,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 8),
 
                     // Quick 1-tap month pills
                     SizedBox(
@@ -304,7 +373,7 @@ class TamilCalendarScreen extends ConsumerWidget {
                               }
 
                               final cellDate = DateTime(
-                                AppConstants.supportedYear,
+                                year,
                                 month,
                                 dayNum,
                               );
@@ -354,7 +423,7 @@ class TamilCalendarScreen extends ConsumerWidget {
                       const SizedBox(height: 18),
                       _SectionHeader(
                         title: strings.majorFestivals,
-                        icon: Icons.celebration_rounded,
+                        icon: Icons.temple_hindu_rounded,
                         color: const Color(0xFFC88A1E),
                       ),
                       const SizedBox(height: 8),

@@ -44,7 +44,7 @@ class ObservanceClassifier {
   }
 
   static IconData iconFor(String name) {
-    if (isMajorFestival(name)) return Icons.celebration_rounded;
+    if (isMajorFestival(name)) return Icons.temple_hindu_rounded;
     if (name.contains('பௌர்ணமி')) return Icons.brightness_7_rounded;
     if (name.contains('அமாவாசை')) return Icons.brightness_2_rounded;
     if (name.contains('ஏகாதசி')) return Icons.spa_rounded;

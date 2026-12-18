@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
@@ -6,7 +7,8 @@ import '../../../../core/utils/observance_classifier.dart';
 import '../../../../data/models/observance_model.dart';
 import '../../../../shared/widgets/premium_card.dart';
 
-/// Card showing upcoming festivals/observances from SQLite with semantic badges.
+/// Card showing upcoming festivals/observances with per-festival thumbnails
+/// and calendar-sheet date badges.
 class UpcomingFestivalsCard extends StatelessWidget {
   const UpcomingFestivalsCard({
     super.key,
@@ -34,7 +36,7 @@ class UpcomingFestivalsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.celebration_rounded, size: 18, color: cs.secondary),
+              Icon(Icons.temple_hindu_rounded, size: 18, color: cs.secondary),
               const SizedBox(width: 8),
               Text(
                 strings.upcomingFestivals,
@@ -48,32 +50,34 @@ class UpcomingFestivalsCard extends StatelessWidget {
           ...List.generate(observances.length, (i) {
             final obs = observances[i];
             final badgeColor = ObservanceClassifier.colorFor(obs.name);
+            final parsed = DateTimeUtils.parseIsoDate(obs.date);
+            final dayNum = parsed.day.toString().padLeft(2, '0');
+            final monthShort = DateFormat('MMM').format(parsed).toUpperCase();
+
             return Column(
               children: [
                 InkWell(
-                  onTap: () =>
-                      onSelectDate(DateTimeUtils.parseIsoDate(obs.date)),
+                  onTap: () => onSelectDate(parsed),
                   borderRadius: BorderRadius.circular(12),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
                       children: [
-                        Container(
-                          width: 58,
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          decoration: BoxDecoration(
-                            color: badgeColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            DateTimeUtils.formatShortDate(obs.date),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: badgeColor,
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            ObservanceClassifier.assetForObservance(obs.name),
+                            width: 46,
+                            height: 46,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              width: 46,
+                              height: 46,
+                              color: badgeColor.withValues(alpha: 0.14),
+                              child: Icon(
+                                ObservanceClassifier.iconFor(obs.name),
+                                color: badgeColor,
+                              ),
                             ),
                           ),
                         ),
@@ -84,6 +88,8 @@ class UpcomingFestivalsCard extends StatelessWidget {
                             children: [
                               Text(
                                 obs.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -92,6 +98,8 @@ class UpcomingFestivalsCard extends StatelessWidget {
                                   obs.tamilDay != null)
                                 Text(
                                   '${obs.tamilMonthName} ${obs.tamilDay} • ${obs.tithiName ?? ''}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: cs.onSurfaceVariant,
                                   ),
@@ -99,10 +107,38 @@ class UpcomingFestivalsCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Icon(
-                          ObservanceClassifier.iconFor(obs.name),
-                          size: 18,
-                          color: badgeColor,
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 44,
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          decoration: BoxDecoration(
+                            color: badgeColor.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                dayNum,
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: badgeColor,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.1,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                monthShort,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontSize: 9.5,
+                                  color: badgeColor,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

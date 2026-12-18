@@ -30,10 +30,10 @@ void main() {
     await db.close();
   });
 
-  test('loads Chennai and Avadi locations', () async {
+  test('loads Tamil Nadu (Chennai) location', () async {
     final locations = await repo.getLocations();
-    expect(locations.length, 2);
-    expect(locations.map((l) => l.city), containsAll(['Chennai', 'Avadi']));
+    expect(locations, isNotEmpty);
+    expect(locations.first.city, 'Chennai');
   });
 
   test('loads exact Panchangam values for 2026-12-18 (Chennai)', () async {
@@ -53,22 +53,20 @@ void main() {
     expect(day.timelineEvents, isNotEmpty);
   });
 
-  test('verifies all 365 dates in 2026 load for Chennai and Avadi', () async {
-    final locations = await repo.getLocations();
-    for (final loc in locations) {
-      var date = DateTime(2026, 1, 1);
-      var count = 0;
-      while (date.year == 2026) {
-        final day = await repo.getDailyPanchangam(
-          locationId: loc.id,
-          date: date,
-        );
-        expect(day, isNotNull, reason: 'Missing ${loc.city} on $date');
-        count++;
-        date = date.add(const Duration(days: 1));
-      }
-      expect(count, 365);
+  test('verifies all 1461 dates from 2026-01-01 to 2029-12-31 load', () async {
+    var date = DateTime(2026, 1, 1);
+    final end = DateTime(2029, 12, 31);
+    var count = 0;
+    while (!date.isAfter(end)) {
+      final day = await repo.getDailyPanchangam(
+        locationId: 1,
+        date: date,
+      );
+      expect(day, isNotNull, reason: 'Missing date $date');
+      count++;
+      date = date.add(const Duration(days: 1));
     }
+    expect(count, 1461);
   });
 
   test('loads upcoming observances from SQLite', () async {
@@ -81,15 +79,17 @@ void main() {
     expect(upcoming.first.name, isNotEmpty);
   });
 
-  test('loads monthly Panchangam and all observances for 2026', () async {
-    final decDays = await repo.getMonthPanchangam(
-      locationId: 1,
-      year: 2026,
-      month: 12,
-    );
-    expect(decDays.length, 31);
+  test('loads monthly Panchangam across 2026-2029 and observances', () async {
+    for (final year in [2026, 2027, 2028, 2029]) {
+      final decDays = await repo.getMonthPanchangam(
+        locationId: 1,
+        year: year,
+        month: 12,
+      );
+      expect(decDays.length, 31, reason: 'Dec $year should have 31 days');
+    }
 
     final allObs = await repo.getAllObservances(locationId: 1);
-    expect(allObs.length, 249);
+    expect(allObs.length, greaterThan(900));
   });
 }

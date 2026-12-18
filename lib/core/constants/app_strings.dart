@@ -9,12 +9,35 @@ class AppStrings {
   bool get isTamil => lang == AppLanguage.tamil;
 
   String get appTitle => isTamil ? 'தமிழ் பஞ்சாங்கம்' : 'Tamil Panchangam';
+  String get appSubtitle => isTamil
+      ? 'தமிழ்நாடு • தினசரி பஞ்சாங்கம்'
+      : 'Tamil Nadu • Daily Panchangam';
   String get homeTab => isTamil ? 'முகப்பு' : 'Home';
   String get calendarTab => isTamil ? 'நாள்காட்டி' : 'Calendar';
+  String get calendarTitle => isTamil ? 'தமிழ் நாள்காட்டி' : 'Tamil Calendar';
+  String get calendarSubtitle =>
+      isTamil ? 'தமிழ்நாடு • 2026–2029' : 'Tamil Nadu • 2026–2029';
   String get panchangamTab => isTamil ? 'பஞ்சாங்கம்' : 'Panchangam';
+  String get panchangamTitle =>
+      isTamil ? 'முழு பஞ்சாங்கம்' : 'Detailed Panchangam';
+  String get panchangamSubtitle => isTamil
+      ? 'திதி • நட்சத்திரம் • யோகம் • கரணம்'
+      : 'Tithi • Nakshatram • Yogam • Karana';
   String get festivalsTab => isTamil ? 'விழாக்கள்' : 'Festivals';
+  String get festivalsTitle =>
+      isTamil ? 'விழாக்கள் & விரதங்கள்' : 'Festivals & Observances';
+  String get festivalsSubtitle => isTamil
+      ? '2026–2029 தமிழ்நாடு விசேஷ நாட்கள்'
+      : '2026–2029 Tamil Nadu Observances';
   String get muhurthamTab => isTamil ? 'முகூர்த்தம்' : 'Muhurtham';
+  String get muhurthamTitle =>
+      isTamil ? 'முகூர்த்தம் & நேரங்கள்' : 'Muhurtham & Timings';
+  String get muhurthamSubtitle =>
+      isTamil ? 'சுப & அசுப நேரங்கள்' : 'Auspicious & Inauspicious Windows';
   String get settingsTab => isTamil ? 'அமைப்புகள்' : 'Settings';
+  String get settingsSubtitle => isTamil
+      ? 'மொழி • தோற்றம் • அறிவிப்புகள்'
+      : 'Language • Theme • Notifications';
 
   String get today => isTamil ? 'இன்று' : 'Today';
   String get tithi => isTamil ? 'திதி' : 'Tithi';

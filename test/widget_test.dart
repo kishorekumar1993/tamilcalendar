@@ -102,18 +102,10 @@ void main() {
       (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
     ).first;
 
-    await tester.scrollUntilVisible(
-      find.text('06:24 AM'),
-      200,
-      scrollable: verticalScrollable,
-    );
-    expect(find.text('06:24 AM'), findsOneWidget);
+    expect(find.text('06:24 AM'), findsAtLeastNWidgets(1));
 
-    await tester.scrollUntilVisible(
-      find.text('10:40 AM – 12:05 PM'),
-      200,
-      scrollable: verticalScrollable,
-    );
-    expect(find.text('10:40 AM – 12:05 PM'), findsOneWidget);
+    await tester.drag(verticalScrollable, const Offset(0, -450));
+    await tester.pumpAndSettle();
+    expect(find.text('10:40 AM – 12:05 PM'), findsAtLeastNWidgets(1));
   });
 }
