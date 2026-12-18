@@ -1,0 +1,246 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../core/database/panchangam_database.dart';
+import '../../core/utils/date_time_utils.dart';
+import '../../data/models/daily_panchangam_model.dart';
+import '../../data/models/location_model.dart';
+import '../../data/models/observance_model.dart';
+import '../../data/repositories/panchangam_repository.dart';
+import '../../data/services/ad_service.dart';
+import '../../data/services/notification_service.dart';
+
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError('SharedPreferences must be overridden in main.dart');
+});
+
+final panchangamDatabaseProvider = Provider<PanchangamDatabase>((ref) {
+  final db = PanchangamDatabase();
+  ref.onDispose(db.close);
+  return db;
+});
+
+final panchangamRepositoryProvider = Provider<PanchangamRepository>((ref) {
+  return PanchangamRepository(ref.watch(panchangamDatabaseProvider));
+});
+
+final adServiceProvider = Provider<AdService>((ref) => PlaceholderAdService());
+
+final notificationServiceProvider =
+    Provider<NotificationService>((ref) => LocalNotificationService());
+
+/// Available locations from SQLite (`Chennai`, `Avadi`).
+final locationsProvider = FutureProvider<List<LocationModel>>((ref) async {
+  return ref.watch(panchangamRepositoryProvider).getLocations();
+});
+
+/// Database metadata (`schema_version`, `calculation`, `ayanamsa`, `updated_at`).
+final dbMetadataProvider = FutureProvider<Map<String, String>>((ref) async {
+  return ref.watch(panchangamRepositoryProvider).getMetadata();
+});
+
+/// Selected location ID persisted in SharedPreferences (defaults to Chennai = 1).
+class SelectedLocationIdNotifier extends Notifier<int> {
+  @override
+  int build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    return prefs.getInt(AppConstants.prefLocationIdKey) ?? 1;
+  }
+
+  Future<void> setLocationId(int id) async {
+    state = id;
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setInt(AppConstants.prefLocationIdKey, id);
+  }
+}
+
+final selectedLocationIdProvider =
+    NotifierProvider<SelectedLocationIdNotifier, int>(
+  SelectedLocationIdNotifier.new,
+);
+
+final selectedLocationProvider = Provider<LocationModel?>((ref) {
+  final locationsAsync = ref.watch(locationsProvider);
+  final selectedId = ref.watch(selectedLocationIdProvider);
+  return locationsAsync.whenOrNull(
+    data: (locations) {
+      if (locations.isEmpty) return null;
+      return locations.firstWhere(
+        (loc) => loc.id == selectedId,
+        orElse: () => locations.first,
+      );
+    },
+  );
+});
+
+/// Selected date across Home / Detailed Panchangam / Muhurtham, clamped to 2026.
+class SelectedDateNotifier extends Notifier<DateTime> {
+  @override
+  DateTime build() {
+    final now = DateTimeUtils.dateOnly(DateTime.now());
+    if (now.isBefore(AppConstants.minSupportedDate)) {
+      return AppConstants.minSupportedDate;
+    }
+    if (now.isAfter(AppConstants.maxSupportedDate)) {
+      return AppConstants.maxSupportedDate;
+    }
+    return now;
+  }
+
+  void setDate(DateTime date) {
+    final normalized = DateTimeUtils.dateOnly(date);
+    if (normalized.isBefore(AppConstants.minSupportedDate) ||
+        normalized.isAfter(AppConstants.maxSupportedDate)) {
+      return;
+    }
+    state = normalized;
+  }
+
+  void previousDay() => setDate(state.subtract(const Duration(days: 1)));
+
+  void nextDay() => setDate(state.add(const Duration(days: 1)));
+
+  void goToToday() => state = build();
+}
+
+final selectedDateProvider = NotifierProvider<SelectedDateNotifier, DateTime>(
+  SelectedDateNotifier.new,
+);
+
+/// Selected month (1..12 in 2026) for Screen 3: Tamil Calendar.
+class CalendarMonthNotifier extends Notifier<int> {
+  @override
+  int build() {
+    return ref.read(selectedDateProvider).month;
+  }
+
+  void setMonth(int month) {
+    if (month < 1 || month > 12) return;
+    state = month;
+  }
+
+  void previousMonth() {
+    if (state > 1) state = state - 1;
+  }
+
+  void nextMonth() {
+    if (state < 12) state = state + 1;
+  }
+}
+
+final calendarMonthProvider = NotifierProvider<CalendarMonthNotifier, int>(
+  CalendarMonthNotifier.new,
+);
+
+/// App language preference (Tamil / English).
+class LanguageNotifier extends Notifier<AppLanguage> {
+  @override
+  AppLanguage build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final raw = prefs.getString(AppConstants.prefLanguageKey);
+    return raw == 'english' ? AppLanguage.english : AppLanguage.tamil;
+  }
+
+  Future<void> setLanguage(AppLanguage lang) async {
+    state = lang;
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString(
+      AppConstants.prefLanguageKey,
+      lang == AppLanguage.english ? 'english' : 'tamil',
+    );
+  }
+}
+
+final languageProvider = NotifierProvider<LanguageNotifier, AppLanguage>(
+  LanguageNotifier.new,
+);
+
+/// Theme mode preference (System / Light / Dark).
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    final raw = prefs.getString(AppConstants.prefThemeModeKey);
+    return switch (raw) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    state = mode;
+    final prefs = ref.read(sharedPreferencesProvider);
+    await prefs.setString(AppConstants.prefThemeModeKey, mode.name);
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
+
+/// Notification preferences persisted in SharedPreferences.
+class NotificationPrefsNotifier extends Notifier<NotificationPreferences> {
+  @override
+  NotificationPreferences build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    return NotificationPreferences.fromPrefs(prefs);
+  }
+
+  Future<void> update(NotificationPreferences next) async {
+    state = next;
+    final prefs = ref.read(sharedPreferencesProvider);
+    await next.save(prefs);
+    await ref.read(notificationServiceProvider).syncSchedules(next);
+  }
+}
+
+final notificationPrefsProvider =
+    NotifierProvider<NotificationPrefsNotifier, NotificationPreferences>(
+  NotificationPrefsNotifier.new,
+);
+
+/// Daily Panchangam for the currently selected location & date.
+final dailyPanchangamProvider =
+    FutureProvider<DailyPanchangamModel?>((ref) async {
+  final repo = ref.watch(panchangamRepositoryProvider);
+  final locationId = ref.watch(selectedLocationIdProvider);
+  final date = ref.watch(selectedDateProvider);
+  return repo.getDailyPanchangam(locationId: locationId, date: date);
+});
+
+/// Monthly Panchangam records for the currently selected location & calendar month.
+final monthPanchangamProvider =
+    FutureProvider<List<DailyPanchangamModel>>((ref) async {
+  final repo = ref.watch(panchangamRepositoryProvider);
+  final locationId = ref.watch(selectedLocationIdProvider);
+  final month = ref.watch(calendarMonthProvider);
+  return repo.getMonthPanchangam(
+    locationId: locationId,
+    year: AppConstants.supportedYear,
+    month: month,
+  );
+});
+
+/// Upcoming observances strictly after the selected date.
+final upcomingObservancesProvider =
+    FutureProvider<List<ObservanceModel>>((ref) async {
+  final repo = ref.watch(panchangamRepositoryProvider);
+  final locationId = ref.watch(selectedLocationIdProvider);
+  final date = ref.watch(selectedDateProvider);
+  return repo.getUpcomingObservances(
+    locationId: locationId,
+    fromDate: date,
+    limit: 5,
+  );
+});
+
+/// All 2026 observances for the currently selected location.
+final allObservancesProvider =
+    FutureProvider<List<ObservanceModel>>((ref) async {
+  final repo = ref.watch(panchangamRepositoryProvider);
+  final locationId = ref.watch(selectedLocationIdProvider);
+  return repo.getAllObservances(locationId: locationId);
+});
