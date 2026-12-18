@@ -67,7 +67,7 @@ class HeritageHeader extends ConsumerWidget {
               fit: StackFit.expand,
               children: [
                 ...previousChildren,
-                if (currentChild != null) currentChild,
+                ?currentChild,
               ],
             ),
             child: Image.asset(
