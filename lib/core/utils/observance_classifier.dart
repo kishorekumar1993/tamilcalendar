@@ -52,7 +52,7 @@ class ObservanceClassifier {
     return Icons.auto_awesome_rounded;
   }
 
-  static const List<String> _allHeaders = [
+  static const List<String> _defaultScenes = [
     'assets/images/header_gopuram_sunrise.jpg',
     'assets/images/header_river_temple.jpg',
     'assets/images/header_dusk_aarti.jpg',
@@ -60,41 +60,48 @@ class ObservanceClassifier {
     'assets/images/header_pournami_moon.jpg',
   ];
 
-  static const List<String> _cardAssets = [
-    'assets/images/diya_lamp.jpg',
-    'assets/images/diya_lotus_kalash.jpg',
-  ];
+  /// Returns a stable scene index for a plain day. Each date maps to a
+  /// different heritage scene, so the artwork changes as the date changes.
+  static String _sceneForDate(DateTime date) {
+    final dayOfYear =
+        DateTime.utc(date.year, date.month, date.day)
+                .difference(DateTime.utc(date.year, 1, 1))
+                .inDays +
+            1;
+    return _defaultScenes[dayOfYear % _defaultScenes.length];
+  }
 
-  /// Selects dedicated artwork for major festivals/observances (Diwali,
-  /// Tamil New Year, Pournami, Pradosham, Ekadashi) and rotates varied
-  /// heritage scenes on regular days.
+  /// Selects the artwork for [date] from the day's [observances]:
+  /// festival days get a matching scene, plain days rotate through the
+  /// heritage scenes by date so every date shows a different picture.
   static String headerAssetForDay(DateTime date, List<String> observances) {
-    if (observances.any((o) => o.contains('தீபாவளி') || o.contains('தீபம்'))) {
+    bool hasAny(List<String> keywords) =>
+        observances.any((o) => keywords.any(o.contains));
+
+    if (hasAny(const ['தீபாவளி', 'தீபம்', 'ஆடிப் பெருக்கு'])) {
       return 'assets/images/header_diwali.jpg';
     }
-    if (observances.any((o) =>
-        o.contains('தமிழ்ப் புத்தாண்டு') || o.contains('பொங்கல்'))) {
+    if (hasAny(const ['புத்தாண்டு', 'பொங்கல்'])) {
       return 'assets/images/header_tamil_newyear.jpg';
     }
-    if (observances.any((o) => o.contains('பிரதோஷம்') || o.contains('சிவராத்திரி'))) {
+    if (hasAny(const ['பிரதோஷம்', 'சிவராத்திரி'])) {
       return 'assets/images/header_dusk_aarti.jpg';
     }
-    if (observances.any((o) => o.contains('பௌர்ணமி') || o.contains('அமாவாசை'))) {
+    if (hasAny(const ['பௌர்ணமி', 'அமாவாசை'])) {
       return 'assets/images/header_pournami_moon.jpg';
     }
-    if (observances.any((o) => o.contains('ஏகாதசி') || o.contains('திருவோணம்'))) {
+    if (hasAny(const [
+      'ஏகாதசி',
+      'திருவோணம்',
+      'தைப்பூசம்',
+      'விசாகம்',
+      'உத்திரம்',
+    ])) {
       return 'assets/images/header_river_temple.jpg';
     }
     if (observances.any(isMajorFestival)) {
       return 'assets/images/header_festival_lamps.jpg';
     }
-    final seed = date.day * 31 + date.month * 13;
-    return _allHeaders[seed % _allHeaders.length];
-  }
-
-  /// Selects a varied card illustration seeded by [date] and [observances].
-  static String cardAssetForDay(DateTime date, List<String> observances) {
-    final seed = date.day + date.month + observances.length;
-    return _cardAssets[seed % _cardAssets.length];
+    return _sceneForDate(date);
   }
 }
