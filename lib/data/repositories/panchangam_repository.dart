@@ -4,6 +4,7 @@ import '../models/daily_panchangam_model.dart';
 import '../models/holiday_model.dart';
 import '../models/location_model.dart';
 import '../models/observance_model.dart';
+import '../models/subha_muhurtham_model.dart';
 import '../models/timeline_event_model.dart';
 
 /// Repository for reading Panchangam data, locations, timeline events,
@@ -192,5 +193,36 @@ class PanchangamRepository {
       orderBy: 'date ASC, id ASC',
     );
     return rows.map(HolidayModel.fromMap).toList(growable: false);
+  }
+
+  /// Returns all Subha Muhurtham occasion categories.
+  Future<List<MuhurthamCategoryModel>> getMuhurthamCategories() async {
+    final db = await _databaseHelper.database;
+    final rows = await db.query('muhurtham_categories', orderBy: 'rowid ASC');
+    return rows.map(MuhurthamCategoryModel.fromMap).toList(growable: false);
+  }
+
+  /// Returns available Muhurtham dates for [categorySlug] joined with
+  /// `daily_panchangam` for [locationId].
+  Future<List<MuhurthamDateModel>> getMuhurthamDates({
+    required String categorySlug,
+    required int locationId,
+  }) async {
+    final db = await _databaseHelper.database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT m.id, m.category_slug, m.date, m.tradition, m.reason_en, m.reason_ta, m.source,
+             d.weekday_tamil, d.tamil_month_name, d.tamil_day,
+             d.nakshatra_name, d.tithi_name, d.tithi_paksha,
+             d.rahu_kalam_start, d.rahu_kalam_end, d.abhijit_start, d.abhijit_end
+      FROM muhurtham_dates m
+      LEFT JOIN daily_panchangam d
+        ON d.location_id = ? AND d.date = m.date
+      WHERE m.category_slug = ?
+      ORDER BY m.date ASC
+      ''',
+      [locationId, categorySlug],
+    );
+    return rows.map(MuhurthamDateModel.fromMap).toList(growable: false);
   }
 }

@@ -9,6 +9,7 @@ import '../../data/models/daily_panchangam_model.dart';
 import '../../data/models/holiday_model.dart';
 import '../../data/models/location_model.dart';
 import '../../data/models/observance_model.dart';
+import '../../data/models/subha_muhurtham_model.dart';
 import '../../data/repositories/panchangam_repository.dart';
 import '../../data/services/ad_service.dart';
 import '../../data/services/notification_service.dart';
@@ -269,4 +270,18 @@ final allObservancesProvider =
 /// Official National, TN Government, and Religious holidays from `holidays`.
 final allHolidaysProvider = FutureProvider<List<HolidayModel>>((ref) async {
   return ref.watch(panchangamRepositoryProvider).getHolidays();
+});
+
+/// Subha Muhurtham occasion categories from `muhurtham_categories`.
+final muhurthamCategoriesProvider =
+    FutureProvider<List<MuhurthamCategoryModel>>((ref) async {
+  return ref.watch(panchangamRepositoryProvider).getMuhurthamCategories();
+});
+
+/// Available Muhurtham dates for a given category slug.
+final muhurthamDatesProvider =
+    FutureProvider.family<List<MuhurthamDateModel>, String>((ref, slug) async {
+  final repo = ref.watch(panchangamRepositoryProvider);
+  final locationId = ref.watch(selectedLocationIdProvider);
+  return repo.getMuhurthamDates(categorySlug: slug, locationId: locationId);
 });

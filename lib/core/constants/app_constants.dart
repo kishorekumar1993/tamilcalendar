@@ -9,8 +9,8 @@ class AppConstants {
   static const String appNameTamil = 'தமிழ் பஞ்சாங்கம்';
 
   static const String dbAssetPath = 'assets/db/panchangam_2026.db';
-  static const String dbFileName = 'panchangam_2026_2029_v3.db';
-  static const int dbAssetVersion = 3;
+  static const String dbFileName = 'panchangam_2026_2029_v4.db';
+  static const int dbAssetVersion = 4;
 
   static const String defaultCity = 'Chennai';
   static const int minSupportedYear = 2026;

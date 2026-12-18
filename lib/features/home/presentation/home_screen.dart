@@ -119,6 +119,8 @@ class HomeScreen extends ConsumerWidget {
                       onViewAllMuhurtham: () => context.push('/muhurtham'),
                     ),
                     const SizedBox(height: 16),
+                    _SubhaMuhurthamQuickSection(strings: strings),
+                    const SizedBox(height: 16),
                     upcomingAsync.whenOrNull(
                           data: (observances) => UpcomingFestivalsCard(
                             observances: observances,
@@ -138,6 +140,110 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SubhaMuhurthamQuickSection extends StatelessWidget {
+  const _SubhaMuhurthamQuickSection({required this.strings});
+
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final occasions = [
+      (
+        strings.isTamil ? 'திருமணம்' : 'Marriage',
+        'marriage',
+        Icons.favorite_rounded,
+        const Color(0xFF8B1E24),
+      ),
+      (
+        strings.isTamil ? 'கிரகப்பிரவேசம்' : 'Housewarming',
+        'housewarming',
+        Icons.home_rounded,
+        const Color(0xFF137342),
+      ),
+      (
+        strings.isTamil ? 'வாகன பூஜை' : 'Vehicle',
+        'vehicle_purchase',
+        Icons.directions_car_rounded,
+        const Color(0xFF00796B),
+      ),
+      (
+        strings.isTamil ? 'தொழில்' : 'Business',
+        'business_opening',
+        Icons.storefront_rounded,
+        const Color(0xFF1565C0),
+      ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(
+          title: strings.isTamil ? 'சுபமுகூர்த்தம் 2027' : 'Subha Muhurtham 2027',
+          trailing: InkWell(
+            onTap: () => context.push('/subha-muhurtham'),
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              child: Text(
+                strings.allFestivals,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: List.generate(occasions.length, (i) {
+            final o = occasions[i];
+            return Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: i < occasions.length - 1 ? 8 : 0),
+                child: InkWell(
+                  onTap: () => context.push('/subha-muhurtham?slug=${o.$2}'),
+                  borderRadius: BorderRadius.circular(16),
+                  child: PremiumCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 11,
+                    ),
+                    borderRadius: 16,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconBadge(
+                          icon: o.$3,
+                          color: o.$4,
+                          size: 36,
+                          iconSize: 18,
+                        ),
+                        const SizedBox(height: 6),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            o.$1,
+                            maxLines: 1,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 }

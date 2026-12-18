@@ -15,22 +15,13 @@ import '../../../shared/widgets/heritage_header.dart';
 import '../../../shared/widgets/panchangam_emblems.dart';
 import '../../../shared/widgets/premium_card.dart';
 
-enum _FestivalFilter {
-  festivals,
-  national,
-  government,
-  religious,
-  upcoming,
-  vratham,
-  pournami,
-  amavasai,
-  ekadashi,
-  pradosham,
-  all,
-}
+enum _MainTab { all, festivals, holidays, vratham }
 
-/// Screen 4: Festival & Holiday Calendar displaying 2026-2029 Tamil festivals,
-/// National holidays, TN Govt Gazette holidays, and Religious observances.
+enum _VrathamSubFilter { all, pournami, amavasai, ekadashi, pradosham }
+
+/// Screen 4: Redesigned Festival & Holiday Calendar with compact Search + Year
+/// pill, 4-tab SegmentedButton (All / Festivals / Holidays / Vratham),
+/// a featured "Next Up" highlight card, and clean month-grouped cards.
 class FestivalsScreen extends ConsumerStatefulWidget {
   const FestivalsScreen({super.key});
 
@@ -39,13 +30,10 @@ class FestivalsScreen extends ConsumerStatefulWidget {
 }
 
 class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
-  _FestivalFilter _filter = _FestivalFilter.festivals;
+  _MainTab _tab = _MainTab.all;
+  _VrathamSubFilter _vrathamFilter = _VrathamSubFilter.all;
+  int? _selectedYear; // null = All years (2026-2029)
   String _query = '';
-
-  bool get _isHolidayMode =>
-      _filter == _FestivalFilter.national ||
-      _filter == _FestivalFilter.government ||
-      _filter == _FestivalFilter.religious;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +41,8 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
     final selectedDate = ref.watch(selectedDateProvider);
     final obsAsync = ref.watch(allObservancesProvider);
     final holidaysAsync = ref.watch(allHolidaysProvider);
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
 
     return Scaffold(
       body: Column(
@@ -64,121 +53,153 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
             subtitle: strings.festivalsSubtitle,
             icon: Icons.temple_hindu_rounded,
           ),
+          // Single compact Search + Year Dropdown Pill row
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: strings.isTamil
-                    ? 'விழா அல்லது விடுமுறை தேடுக...'
-                    : 'Search festivals or holidays...',
-                prefixIcon: const Icon(Icons.search_rounded),
-                filled: true,
-                fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-                isDense: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-              onChanged: (v) => setState(() => _query = v.trim()),
-            ),
-          ),
-          SizedBox(
-            height: 42,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
               children: [
-                _FilterChipItem(
-                  label: strings.majorFestivals,
-                  selected: _filter == _FestivalFilter.festivals,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.festivals),
+                Expanded(
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: strings.isTamil
+                          ? 'விழா / விடுமுறை தேடுக...'
+                          : 'Search festivals or holidays...',
+                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                      filled: true,
+                      fillColor:
+                          cs.surfaceContainerHighest.withValues(alpha: 0.35),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    onChanged: (v) => setState(() => _query = v.trim()),
+                  ),
                 ),
-                _FilterChipItem(
-                  label: strings.nationalHolidays,
-                  selected: _filter == _FestivalFilter.national,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.national),
-                ),
-                _FilterChipItem(
-                  label: strings.govtHolidays,
-                  selected: _filter == _FestivalFilter.government,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.government),
-                ),
-                _FilterChipItem(
-                  label: strings.religiousFestivals,
-                  selected: _filter == _FestivalFilter.religious,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.religious),
-                ),
-                _FilterChipItem(
-                  label: strings.upcomingOnly,
-                  selected: _filter == _FestivalFilter.upcoming,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.upcoming),
-                ),
-                _FilterChipItem(
-                  label: strings.vrathamDays,
-                  selected: _filter == _FestivalFilter.vratham,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.vratham),
-                ),
-                _FilterChipItem(
-                  label: strings.pournami,
-                  selected: _filter == _FestivalFilter.pournami,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.pournami),
-                ),
-                _FilterChipItem(
-                  label: strings.amavasai,
-                  selected: _filter == _FestivalFilter.amavasai,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.amavasai),
-                ),
-                _FilterChipItem(
-                  label: strings.ekadashi,
-                  selected: _filter == _FestivalFilter.ekadashi,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.ekadashi),
-                ),
-                _FilterChipItem(
-                  label: strings.pradosham,
-                  selected: _filter == _FestivalFilter.pradosham,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.pradosham),
-                ),
-                _FilterChipItem(
-                  label: strings.allFestivals,
-                  selected: _filter == _FestivalFilter.all,
-                  onSelected: () =>
-                      setState(() => _filter = _FestivalFilter.all),
+                const SizedBox(width: 8),
+                _YearDropdownPill(
+                  selectedYear: _selectedYear,
+                  allLabel: strings.allFestivals,
+                  onChanged: (y) => setState(() => _selectedYear = y),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: _isHolidayMode
-                ? holidaysAsync.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (err, _) => Center(child: Text('Error: $err')),
-                    data: (holidays) =>
-                        _buildHolidayList(context, holidays, strings),
-                  )
-                : obsAsync.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (err, _) => Center(child: Text('Error: $err')),
-                    data: (all) => _buildObservanceList(
-                      context,
-                      all,
-                      selectedDate,
-                      strings,
+          // 4-way Segmented Tab
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<_MainTab>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: _MainTab.all,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(strings.allFestivals, maxLines: 1),
                     ),
                   ),
+                  ButtonSegment(
+                    value: _MainTab.festivals,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        strings.isTamil ? 'விழாக்கள்' : 'Festivals',
+                        maxLines: 1,
+                      ),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: _MainTab.holidays,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        strings.isTamil ? 'விடுமுறை' : 'Holidays',
+                        maxLines: 1,
+                      ),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: _MainTab.vratham,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        strings.isTamil ? 'விரதம்' : 'Vratham',
+                        maxLines: 1,
+                      ),
+                    ),
+                  ),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (sel) => setState(() => _tab = sel.first),
+              ),
+            ),
+          ),
+          if (_tab == _MainTab.vratham) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 36,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  _SubChip(
+                    label: strings.allFestivals,
+                    selected: _vrathamFilter == _VrathamSubFilter.all,
+                    onTap: () =>
+                        setState(() => _vrathamFilter = _VrathamSubFilter.all),
+                  ),
+                  _SubChip(
+                    label: strings.pournami,
+                    selected: _vrathamFilter == _VrathamSubFilter.pournami,
+                    onTap: () => setState(
+                        () => _vrathamFilter = _VrathamSubFilter.pournami),
+                  ),
+                  _SubChip(
+                    label: strings.amavasai,
+                    selected: _vrathamFilter == _VrathamSubFilter.amavasai,
+                    onTap: () => setState(
+                        () => _vrathamFilter = _VrathamSubFilter.amavasai),
+                  ),
+                  _SubChip(
+                    label: strings.ekadashi,
+                    selected: _vrathamFilter == _VrathamSubFilter.ekadashi,
+                    onTap: () => setState(
+                        () => _vrathamFilter = _VrathamSubFilter.ekadashi),
+                  ),
+                  _SubChip(
+                    label: strings.pradosham,
+                    selected: _vrathamFilter == _VrathamSubFilter.pradosham,
+                    onTap: () => setState(
+                        () => _vrathamFilter = _VrathamSubFilter.pradosham),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Expanded(
+            child: obsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, _) => Center(child: Text('Error: $err')),
+              data: (obsList) => holidaysAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (err, _) => Center(child: Text('Error: $err')),
+                data: (holidays) => _buildContent(
+                  context,
+                  obsList,
+                  holidays,
+                  selectedDate,
+                  strings,
+                ),
+              ),
+            ),
           ),
           const AdBannerSlot(placementName: 'festivals'),
         ],
@@ -186,136 +207,115 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
     );
   }
 
-  Widget _buildHolidayList(
+  Widget _buildContent(
     BuildContext context,
-    List<HolidayModel> all,
-    AppStrings strings,
-  ) {
-    final targetCat = switch (_filter) {
-      _FestivalFilter.national => HolidayCategory.national,
-      _FestivalFilter.government => HolidayCategory.government,
-      _ => HolidayCategory.religious,
-    };
-
-    final filtered = all.where((h) {
-      if (h.category != targetCat) return false;
-      if (_query.isEmpty) return true;
-      final q = _query.toLowerCase();
-      return h.nameEn.toLowerCase().contains(q) ||
-          h.nameTa.toLowerCase().contains(q);
-    }).toList(growable: false);
-
-    if (filtered.isEmpty) {
-      return Center(
-        child: Text(
-          strings.isTamil
-              ? 'விடுமுறைகள் எதுவும் இல்லை'
-              : 'No matching holidays found',
-        ),
-      );
-    }
-
-    final grouped = <String, List<HolidayModel>>{};
-    for (final h in filtered) {
-      final ym = h.date.substring(0, 7);
-      grouped.putIfAbsent(ym, () => []).add(h);
-    }
-
-    final cs = Theme.of(context).colorScheme;
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-      itemCount: grouped.length,
-      itemBuilder: (context, idx) {
-        final ym = grouped.keys.elementAt(idx);
-        final items = grouped[ym]!;
-        final monthDate = DateTimeUtils.parseIsoDate('$ym-01');
-        final monthHeader = DateFormat('MMMM yyyy').format(monthDate);
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-              child: Text(
-                monthHeader,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: cs.primary,
-                    ),
-              ),
-            ),
-            PremiumCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: List.generate(items.length, (i) {
-                  final h = items[i];
-                  return Column(
-                    children: [
-                      _HolidayRow(
-                        holiday: h,
-                        isTamil: strings.isTamil,
-                        onTap: () => _showHolidayDetail(context, h, strings),
-                      ),
-                      if (i < items.length - 1) const Divider(height: 1),
-                    ],
-                  );
-                }),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildObservanceList(
-    BuildContext context,
-    List<ObservanceModel> all,
+    List<ObservanceModel> obsList,
+    List<HolidayModel> holidays,
     DateTime selectedDate,
     AppStrings strings,
   ) {
-    final todayIso = DateTimeUtils.toIsoDate(selectedDate);
-    final filtered = all.where((o) {
-      if (_query.isNotEmpty &&
-          !o.name.toLowerCase().contains(_query.toLowerCase())) {
-        return false;
-      }
-      return switch (_filter) {
-        _FestivalFilter.festivals =>
-          ObservanceClassifier.isMajorFestival(o.name),
-        _FestivalFilter.upcoming => o.date.compareTo(todayIso) >= 0,
-        _FestivalFilter.vratham =>
-          !ObservanceClassifier.isMajorFestival(o.name),
-        _FestivalFilter.pournami => o.name.contains('பௌர்ணமி'),
-        _FestivalFilter.amavasai => o.name.contains('அமாவாசை'),
-        _FestivalFilter.ekadashi => o.name.contains('ஏகாதசி'),
-        _FestivalFilter.pradosham => o.name.contains('பிரதோஷம்'),
-        _ => true,
-      };
-    }).toList(growable: false);
+    final entries = <_CalendarEntry>[];
+    final q = _query.toLowerCase();
 
-    final grouped = <String, List<ObservanceModel>>{};
-    for (final item in filtered) {
-      final ym = item.date.substring(0, 7);
-      grouped.putIfAbsent(ym, () => []).add(item);
+    bool matchesYear(String dateIso) =>
+        _selectedYear == null || dateIso.startsWith('$_selectedYear-');
+
+    if (_tab == _MainTab.all || _tab == _MainTab.festivals) {
+      for (final o in obsList) {
+        if (!matchesYear(o.date)) continue;
+        if (_tab == _MainTab.festivals &&
+            !ObservanceClassifier.isMajorFestival(o.name)) {
+          continue;
+        }
+        if (_tab == _MainTab.all &&
+            !ObservanceClassifier.isMajorFestival(o.name)) {
+          continue;
+        }
+        if (q.isNotEmpty && !o.name.toLowerCase().contains(q)) continue;
+        entries.add(_CalendarEntry.observance(o));
+      }
     }
 
-    if (grouped.isEmpty) {
+    if (_tab == _MainTab.all || _tab == _MainTab.holidays) {
+      for (final h in holidays) {
+        if (!matchesYear(h.date)) continue;
+        if (_tab == _MainTab.all && h.category == HolidayCategory.religious) {
+          continue; // Avoid duplicating religious items already in Festivals
+        }
+        if (q.isNotEmpty &&
+            !h.nameEn.toLowerCase().contains(q) &&
+            !h.nameTa.toLowerCase().contains(q)) {
+          continue;
+        }
+        entries.add(_CalendarEntry.holiday(h));
+      }
+    }
+
+    if (_tab == _MainTab.vratham) {
+      for (final o in obsList) {
+        if (!matchesYear(o.date)) continue;
+        if (ObservanceClassifier.isMajorFestival(o.name)) continue;
+        final matchesSub = switch (_vrathamFilter) {
+          _VrathamSubFilter.all => true,
+          _VrathamSubFilter.pournami => o.name.contains('பௌர்ணமி'),
+          _VrathamSubFilter.amavasai => o.name.contains('அமாவாசை'),
+          _VrathamSubFilter.ekadashi => o.name.contains('ஏகாதசி'),
+          _VrathamSubFilter.pradosham => o.name.contains('பிரதோஷம்'),
+        };
+        if (!matchesSub) continue;
+        if (q.isNotEmpty && !o.name.toLowerCase().contains(q)) continue;
+        entries.add(_CalendarEntry.observance(o));
+      }
+    }
+
+    entries.sort((a, b) => a.date.compareTo(b.date));
+
+    if (entries.isEmpty) {
       return Center(
         child: Text(
           strings.isTamil
               ? 'விழாக்கள் எதுவும் இல்லை'
-              : 'No matching observances found',
+              : 'No matching festivals or holidays',
         ),
       );
     }
 
+    // Featured "Next Up" entry on or after selectedDate
+    final todayIso = DateTimeUtils.toIsoDate(selectedDate);
+    _CalendarEntry? nextUp;
+    if (_query.isEmpty) {
+      for (final e in entries) {
+        if (e.date.compareTo(todayIso) >= 0) {
+          nextUp = e;
+          break;
+        }
+      }
+    }
+
+    final grouped = <String, List<_CalendarEntry>>{};
+    for (final e in entries) {
+      grouped.putIfAbsent(e.date.substring(0, 7), () => []).add(e);
+    }
+
     final cs = Theme.of(context).colorScheme;
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-      itemCount: grouped.length,
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 28),
+      itemCount: grouped.length + (nextUp != null ? 1 : 0),
       itemBuilder: (context, idx) {
-        final ym = grouped.keys.elementAt(idx);
+        if (nextUp != null && idx == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: _NextUpHighlightCard(
+              entry: nextUp,
+              selectedDate: selectedDate,
+              strings: strings,
+              onTap: () => _openEntry(context, nextUp!, strings),
+            ),
+          );
+        }
+
+        final groupIdx = nextUp != null ? idx - 1 : idx;
+        final ym = grouped.keys.elementAt(groupIdx);
         final items = grouped[ym]!;
         final monthDate = DateTimeUtils.parseIsoDate('$ym-01');
         final monthHeader = DateFormat('MMMM yyyy').format(monthDate);
@@ -324,7 +324,7 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               child: Text(
                 monthHeader,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -337,13 +337,20 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(
                 children: List.generate(items.length, (i) {
-                  final obs = items[i];
+                  final entry = items[i];
                   return Column(
                     children: [
-                      _FestivalRow(
-                        obs: obs,
-                        onTap: () => _showFestivalDetail(context, obs, strings),
-                      ),
+                      if (entry.observance != null)
+                        _FestivalRow(
+                          obs: entry.observance!,
+                          onTap: () => _openEntry(context, entry, strings),
+                        )
+                      else
+                        _HolidayRow(
+                          holiday: entry.holiday!,
+                          isTamil: strings.isTamil,
+                          onTap: () => _openEntry(context, entry, strings),
+                        ),
                       if (i < items.length - 1) const Divider(height: 1),
                     ],
                   );
@@ -356,29 +363,225 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
     );
   }
 
-  void _showFestivalDetail(
+  void _openEntry(
     BuildContext context,
-    ObservanceModel obs,
+    _CalendarEntry entry,
     AppStrings strings,
   ) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _FestivalDetailSheet(obs: obs, strings: strings),
+    if (entry.observance != null) {
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) =>
+            _FestivalDetailSheet(obs: entry.observance!, strings: strings),
+      );
+    } else if (entry.holiday != null) {
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) =>
+            _HolidayDetailSheet(holiday: entry.holiday!, strings: strings),
+      );
+    }
+  }
+}
+
+class _CalendarEntry {
+  const _CalendarEntry._({this.observance, this.holiday});
+
+  factory _CalendarEntry.observance(ObservanceModel o) =>
+      _CalendarEntry._(observance: o);
+
+  factory _CalendarEntry.holiday(HolidayModel h) =>
+      _CalendarEntry._(holiday: h);
+
+  final ObservanceModel? observance;
+  final HolidayModel? holiday;
+
+  String get date => observance?.date ?? holiday!.date;
+}
+
+class _YearDropdownPill extends StatelessWidget {
+  const _YearDropdownPill({
+    required this.selectedYear,
+    required this.allLabel,
+    required this.onChanged,
+  });
+
+  final int? selectedYear;
+  final String allLabel;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return PopupMenuButton<int?>(
+      tooltip: 'Filter by Year',
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      onSelected: onChanged,
+      itemBuilder: (_) => [
+        PopupMenuItem<int?>(value: null, child: Text(allLabel)),
+        for (final y in const [2026, 2027, 2028, 2029])
+          PopupMenuItem<int?>(value: y, child: Text('$y')),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF241D1A) : const Color(0xFFFFFBF4),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selectedYear != null
+                ? cs.primary
+                : cs.outlineVariant.withValues(alpha: 0.5),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              selectedYear != null ? '$selectedYear' : allLabel,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: cs.primary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+            ),
+            const SizedBox(width: 2),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 17, color: cs.primary),
+          ],
+        ),
+      ),
     );
   }
+}
 
-  void _showHolidayDetail(
-    BuildContext context,
-    HolidayModel holiday,
-    AppStrings strings,
-  ) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _HolidayDetailSheet(holiday: holiday, strings: strings),
+class _NextUpHighlightCard extends StatelessWidget {
+  const _NextUpHighlightCard({
+    required this.entry,
+    required this.selectedDate,
+    required this.strings,
+    required this.onTap,
+  });
+
+  final _CalendarEntry entry;
+  final DateTime selectedDate;
+  final AppStrings strings;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final parsed = DateTimeUtils.parseIsoDate(entry.date);
+    final diffDays = parsed.difference(DateTimeUtils.dateOnly(selectedDate)).inDays;
+    final countdown = diffDays == 0
+        ? strings.today
+        : (strings.isTamil ? '$diffDays நாட்களில்' : 'In $diffDays days');
+
+    final title = entry.observance?.name ??
+        (strings.isTamil ? entry.holiday!.nameTa : entry.holiday!.nameEn);
+    final sub = entry.observance != null
+        ? '${entry.observance!.tamilMonthName ?? ''} ${entry.observance!.tamilDay ?? ''} • ${entry.observance!.tithiName ?? ''}'
+        : entry.holiday!.source;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF8E1822), Color(0xFF5D0D14)],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFE0B152), width: 1.2),
+        ),
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFDE95).withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color(0xFFFFDE95).withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Text(
+                      '${strings.isTamil ? 'அடுத்த விசேஷம்' : 'NEXT UP'} • $countdown',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: const Color(0xFFFFE3A3),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${DateTimeUtils.formatDisplayDate(parsed)} • $sub',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.86),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 16,
+              color: Color(0xFFFFDE95),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SubChip extends StatelessWidget {
+  const _SubChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        visualDensity: VisualDensity.compact,
+        onSelected: (_) => onTap(),
+      ),
     );
   }
 }
@@ -846,33 +1049,6 @@ class _FestivalDetailSheet extends ConsumerWidget {
                     ],
                   ),
                 ),
-                if (day != null && day.observances.length > 1) ...[
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: day.observances.map((name) {
-                      final chipColor = ObservanceClassifier.colorFor(name);
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: chipColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          name,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: chipColor,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ],
                 const SizedBox(height: 18),
                 Row(
                   children: [
@@ -1080,30 +1256,6 @@ class _FestivalRow extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _FilterChipItem extends StatelessWidget {
-  const _FilterChipItem({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onSelected(),
       ),
     );
   }

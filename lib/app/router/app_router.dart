@@ -6,6 +6,7 @@ import '../../features/festivals/presentation/festivals_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/more/presentation/more_screen.dart';
 import '../../features/muhurtham/presentation/muhurtham_screen.dart';
+import '../../features/muhurtham/presentation/subha_muhurtham_screen.dart';
 import '../../features/panchangam/presentation/detailed_panchangam_screen.dart';
 import '../../features/reminders/presentation/reminders_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -67,6 +68,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/muhurtham',
         builder: (context, state) => const MuhurthamScreen(),
+      ),
+      GoRoute(
+        path: '/subha-muhurtham',
+        builder: (context, state) => SubhaMuhurthamScreen(
+          initialSlug: state.uri.queryParameters['slug'],
+        ),
       ),
       GoRoute(
         path: '/spiritual',

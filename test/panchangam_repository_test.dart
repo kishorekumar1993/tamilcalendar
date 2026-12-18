@@ -102,5 +102,19 @@ void main() {
     expect(govt.length, 23);
     final religious = await repo.getHolidays(category: 'religious');
     expect(religious.length, 18);
+
+    final mCats = await repo.getMuhurthamCategories();
+    expect(mCats.length, 11);
+
+    final marriageDates =
+        await repo.getMuhurthamDates(categorySlug: 'marriage', locationId: 1);
+    expect(marriageDates.length, 70);
+    expect(marriageDates.first.nakshatraName, isNotNull);
+
+    final housewarmingDates = await repo.getMuhurthamDates(
+      categorySlug: 'housewarming',
+      locationId: 1,
+    );
+    expect(housewarmingDates.length, 12);
   });
 }

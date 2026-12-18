@@ -20,6 +20,16 @@ class MoreScreen extends ConsumerWidget {
 
     final items = [
       (
+        strings.isTamil ? 'சுபமுகூர்த்தம் 2027' : 'Subha Muhurtham 2027',
+        strings.isTamil
+            ? 'திருமணம் • கிரகப்பிரவேசம் • நிச்சயதார்த்தம்'
+            : 'Marriage • Housewarming • Ceremonies',
+        '/subha-muhurtham',
+        const Color(0xFF8B1E24),
+        PanchangamEmblemType.templeFestivals,
+        null,
+      ),
+      (
         strings.muhurthamTitle,
         strings.muhurthamSubtitle,
         '/muhurtham',
