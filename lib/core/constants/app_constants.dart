@@ -9,15 +9,15 @@ class AppConstants {
   static const String appNameTamil = 'தமிழ் பஞ்சாங்கம்';
 
   static const String dbAssetPath = 'assets/db/panchangam_2026.db';
-  static const String dbFileName = 'panchangam_2026_2029_v4.db';
-  static const int dbAssetVersion = 4;
+  static const String dbFileName = 'panchangam_2026_2028_v5.db';
+  static const int dbAssetVersion = 5;
 
   static const String defaultCity = 'Chennai';
   static const int minSupportedYear = 2026;
-  static const int maxSupportedYear = 2029;
+  static const int maxSupportedYear = 2028;
 
   static final DateTime minSupportedDate = DateTime(2026, 1, 1);
-  static final DateTime maxSupportedDate = DateTime(2029, 12, 31);
+  static final DateTime maxSupportedDate = DateTime(2028, 12, 31);
 
   static const String prefLanguageKey = 'app_language';
   static const String prefLocationIdKey = 'default_location_id';

@@ -111,7 +111,7 @@ final selectedDateProvider = NotifierProvider<SelectedDateNotifier, DateTime>(
   SelectedDateNotifier.new,
 );
 
-/// Selected month (`DateTime(year, month, 1)`) in 2026..2029 for Tamil Calendar.
+/// Selected month (`DateTime(year, month, 1)`) in 2026..2028 for Tamil Calendar.
 class CalendarMonthNotifier extends Notifier<DateTime> {
   @override
   DateTime build() {
@@ -149,6 +149,16 @@ class CalendarMonthNotifier extends Notifier<DateTime> {
     state = state.month == 12
         ? DateTime(state.year + 1, 1, 1)
         : DateTime(state.year, state.month + 1, 1);
+  }
+
+  void goToCurrentMonth() {
+    final now = DateTimeUtils.dateOnly(DateTime.now());
+    final clamped = now.isBefore(AppConstants.minSupportedDate)
+        ? AppConstants.minSupportedDate
+        : (now.isAfter(AppConstants.maxSupportedDate)
+            ? AppConstants.maxSupportedDate
+            : now);
+    state = DateTime(clamped.year, clamped.month, 1);
   }
 }
 
@@ -259,7 +269,7 @@ final upcomingObservancesProvider =
   );
 });
 
-/// All 2026-2029 observances for the currently selected location.
+/// All 2026-2028 observances for the currently selected location.
 final allObservancesProvider =
     FutureProvider<List<ObservanceModel>>((ref) async {
   final repo = ref.watch(panchangamRepositoryProvider);

@@ -32,7 +32,7 @@ class FestivalsScreen extends ConsumerStatefulWidget {
 class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
   _MainTab _tab = _MainTab.all;
   _VrathamSubFilter _vrathamFilter = _VrathamSubFilter.all;
-  int? _selectedYear; // null = All years (2026-2029)
+  int? _selectedYear; // null = All years (2026-2028)
   String _query = '';
 
   @override
@@ -424,7 +424,7 @@ class _YearDropdownPill extends StatelessWidget {
       onSelected: onChanged,
       itemBuilder: (_) => [
         PopupMenuItem<int?>(value: null, child: Text(allLabel)),
-        for (final y in const [2026, 2027, 2028, 2029])
+        for (final y in const [2026, 2027, 2028])
           PopupMenuItem<int?>(value: y, child: Text('$y')),
       ],
       child: Container(

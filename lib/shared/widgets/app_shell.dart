@@ -65,9 +65,13 @@ class AppShell extends ConsumerWidget {
                 return Expanded(
                   child: InkWell(
                     onTap: () {
+                      ref.read(selectedDateProvider.notifier).goToToday();
+                      ref
+                          .read(calendarMonthProvider.notifier)
+                          .goToCurrentMonth();
                       navigationShell.goBranch(
                         i,
-                        initialLocation: i == navigationShell.currentIndex,
+                        initialLocation: true,
                       );
                     },
                     borderRadius: BorderRadius.circular(14),

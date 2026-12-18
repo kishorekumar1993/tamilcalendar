@@ -44,8 +44,8 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
         children: [
           SectionTitle(
             title: strings.isTamil
-                ? 'தமிழ் தேதி மாற்றி (2026–2029)'
-                : 'English → Tamil Date Converter (2026–2029)',
+                ? 'தமிழ் தேதி மாற்றி (2026–2028)'
+                : 'English → Tamil Date Converter (2026–2028)',
           ),
           const SizedBox(height: 10),
           PremiumCard(

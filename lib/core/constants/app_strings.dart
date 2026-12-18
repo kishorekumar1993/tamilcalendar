@@ -16,7 +16,7 @@ class AppStrings {
   String get calendarTab => isTamil ? 'நாள்காட்டி' : 'Calendar';
   String get calendarTitle => isTamil ? 'தமிழ் நாள்காட்டி' : 'Tamil Calendar';
   String get calendarSubtitle =>
-      isTamil ? 'தமிழ்நாடு • 2026–2029' : 'Tamil Nadu • 2026–2029';
+      isTamil ? 'தமிழ்நாடு • 2026–2028' : 'Tamil Nadu • 2026–2028';
   String get panchangamTab => isTamil ? 'பஞ்சாங்கம்' : 'Panchangam';
   String get panchangamTitle =>
       isTamil ? 'முழு பஞ்சாங்கம்' : 'Detailed Panchangam';
@@ -27,8 +27,8 @@ class AppStrings {
   String get festivalsTitle =>
       isTamil ? 'விழாக்கள் & விரதங்கள்' : 'Festivals & Observances';
   String get festivalsSubtitle => isTamil
-      ? '2026–2029 தமிழ்நாடு விசேஷ நாட்கள்'
-      : '2026–2029 Tamil Nadu Observances';
+      ? '2026–2028 தமிழ்நாடு விசேஷ நாட்கள்'
+      : '2026–2028 Tamil Nadu Observances';
   String get muhurthamTab => isTamil ? 'முகூர்த்தம்' : 'Muhurtham';
   String get muhurthamTitle =>
       isTamil ? 'முகூர்த்தம் & நேரங்கள்' : 'Muhurtham & Timings';

@@ -57,9 +57,9 @@ void main() {
     expect(day.shoolamDirection, 'மேற்கு');
   });
 
-  test('verifies all 1461 dates from 2026-01-01 to 2029-12-31 load', () async {
+  test('verifies all 1096 dates from 2026-01-01 to 2028-12-31 load', () async {
     var date = DateTime(2026, 1, 1);
-    final end = DateTime(2029, 12, 31);
+    final end = DateTime(2028, 12, 31);
     var count = 0;
     while (!date.isAfter(end)) {
       final day = await repo.getDailyPanchangam(
@@ -70,7 +70,7 @@ void main() {
       count++;
       date = date.add(const Duration(days: 1));
     }
-    expect(count, 1461);
+    expect(count, 1096);
   });
 
   test('loads upcoming observances from SQLite', () async {
@@ -83,8 +83,8 @@ void main() {
     expect(upcoming.first.name, isNotEmpty);
   });
 
-  test('loads monthly Panchangam across 2026-2029 and observances', () async {
-    for (final year in [2026, 2027, 2028, 2029]) {
+  test('loads monthly Panchangam across 2026-2028 and observances', () async {
+    for (final year in [2026, 2027, 2028]) {
       final decDays = await repo.getMonthPanchangam(
         locationId: 1,
         year: year,
@@ -94,7 +94,7 @@ void main() {
     }
 
     final allObs = await repo.getAllObservances(locationId: 1);
-    expect(allObs.length, greaterThan(900));
+    expect(allObs.length, greaterThan(600));
 
     final national = await repo.getHolidays(category: 'national');
     expect(national.length, 3);
