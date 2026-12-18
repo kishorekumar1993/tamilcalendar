@@ -8,8 +8,8 @@ import '../../../core/utils/date_time_utils.dart';
 import '../../../shared/widgets/compact_date_bar.dart';
 import '../../../shared/widgets/premium_card.dart';
 
-/// Screen 5: Muhurtham and Timings clearly differentiating auspicious
-/// (Abhijit, Brahma Muhurtham) and inauspicious (Rahu Kalam, Yamagandam, Kuligai) periods.
+/// Screen 5: Complete Muhurtham, Nalla Neram, Gowri Nalla Neram, Shoolam,
+/// Inauspicious Windows, and 9 Ceremony Guidance cards.
 class MuhurthamScreen extends ConsumerWidget {
   const MuhurthamScreen({super.key});
 
@@ -60,13 +60,40 @@ class MuhurthamScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
               CompactDateBar(panchangam: panchangam),
-              const SizedBox(height: 18),
-              _SectionHeader(
-                title: strings.auspicious,
-                color: auspiciousColor,
-                icon: Icons.verified_rounded,
-              ),
+              const SizedBox(height: 16),
+              SectionTitle(title: strings.auspicious),
               const SizedBox(height: 10),
+              if (panchangam.nallaNeram.isNotEmpty) ...[
+                _MuhurthamSlotCard(
+                  title: strings.nallaNeram,
+                  subtitle: strings.isTamil
+                      ? 'தினசரி சுப காரியங்களுக்கு உகந்த நல்ல நேரம்'
+                      : 'Traditional daily Nalla Neram windows',
+                  timeRange: panchangam.nallaNeram
+                      .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
+                      .join('\n'),
+                  accentColor: auspiciousColor,
+                  icon: Icons.check_circle_rounded,
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (panchangam.gowriNallaNeram.isNotEmpty) ...[
+                _MuhurthamSlotCard(
+                  title: strings.gowriNallaNeram,
+                  subtitle: panchangam.gowriNallaNeram
+                      .map((s) => s.label ?? '')
+                      .where((s) => s.isNotEmpty)
+                      .toSet()
+                      .join(' • '),
+                  timeRange: panchangam.gowriNallaNeram
+                      .take(3)
+                      .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
+                      .join('\n'),
+                  accentColor: auspiciousColor,
+                  icon: Icons.verified_rounded,
+                ),
+                const SizedBox(height: 10),
+              ],
               _MuhurthamSlotCard(
                 title: strings.brahmaMuhurtham,
                 subtitle: strings.isTamil
@@ -92,12 +119,8 @@ class MuhurthamScreen extends ConsumerWidget {
                 accentColor: auspiciousColor,
                 icon: Icons.wb_sunny_rounded,
               ),
-              const SizedBox(height: 22),
-              _SectionHeader(
-                title: strings.inauspicious,
-                color: inauspiciousColor,
-                icon: Icons.warning_amber_rounded,
-              ),
+              const SizedBox(height: 20),
+              SectionTitle(title: strings.inauspicious),
               const SizedBox(height: 10),
               _MuhurthamSlotCard(
                 title: strings.rahuKalam,
@@ -135,39 +158,59 @@ class MuhurthamScreen extends ConsumerWidget {
                 accentColor: inauspiciousColor,
                 icon: Icons.schedule_rounded,
               ),
+              if (panchangam.durMuhurtham.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _MuhurthamSlotCard(
+                  title: strings.durMuhurtham,
+                  subtitle: strings.isTamil
+                      ? 'துர்முகூர்த்தம்'
+                      : 'Dur Muhurtham windows',
+                  timeRange: panchangam.durMuhurtham
+                      .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
+                      .join('\n'),
+                  accentColor: inauspiciousColor,
+                  icon: Icons.warning_amber_rounded,
+                ),
+              ],
+              if (panchangam.varjyam.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _MuhurthamSlotCard(
+                  title: strings.varjyam,
+                  subtitle: panchangam.varjyam.first.label ?? strings.varjyam,
+                  timeRange: panchangam.varjyam
+                      .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
+                      .join('\n'),
+                  accentColor: inauspiciousColor,
+                  icon: Icons.error_outline_rounded,
+                ),
+              ],
+              if (panchangam.shoolamDirection != null) ...[
+                const SizedBox(height: 14),
+                PremiumCard(
+                  child: Row(
+                    children: [
+                      const IconBadge(
+                        icon: Icons.explore_rounded,
+                        color: Color(0xFF8B1E24),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${strings.shoolam}: ${panchangam.shoolamDirection} • ${strings.isTamil ? 'பரிகாரம்' : 'Pariharam'}: ${panchangam.shoolamPariharam ?? ''}',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           );
         },
       ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    required this.color,
-    required this.icon,
-  });
-
-  final String title;
-  final Color color;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 19, color: color),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-        ),
-      ],
     );
   }
 }
@@ -231,6 +274,7 @@ class _MuhurthamSlotCard extends StatelessWidget {
             ),
             child: Text(
               timeRange,
+              textAlign: TextAlign.right,
               style: theme.textTheme.labelMedium?.copyWith(
                 color: accentColor,
                 fontWeight: FontWeight.w800,

@@ -34,14 +34,68 @@ class PremiumCard extends StatelessWidget {
             ? null
             : [
                 BoxShadow(
-                  color: const Color(0xFF4A3520).withValues(alpha: 0.045),
-                  blurRadius: 16,
+                  color: const Color(0xFF5C3D1E).withValues(alpha: 0.055),
+                  blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
               ],
       ),
       padding: padding,
       child: child,
+    );
+  }
+}
+
+/// Editorial section heading with a vertical gold-crimson accent bar.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle({
+    super.key,
+    required this.title,
+    this.trailing,
+  });
+
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 18,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFC88A1E), Color(0xFF8B1E24)],
+              ),
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: isDark
+                    ? const Color(0xFFFFE4B5)
+                    : const Color(0xFF5D0D14),
+                letterSpacing: -0.1,
+              ),
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import '../../core/database/panchangam_database.dart';
 import '../../core/utils/date_time_utils.dart';
 import '../models/daily_panchangam_model.dart';
+import '../models/holiday_model.dart';
 import '../models/location_model.dart';
 import '../models/observance_model.dart';
 import '../models/timeline_event_model.dart';
@@ -179,5 +180,17 @@ class PanchangamRepository {
       [locationId],
     );
     return rows.map(ObservanceModel.fromMap).toList(growable: false);
+  }
+
+  /// Returns National, Government, and Religious holidays from `holidays`.
+  Future<List<HolidayModel>> getHolidays({String? category}) async {
+    final db = await _databaseHelper.database;
+    final rows = await db.query(
+      'holidays',
+      where: category != null ? 'category = ?' : null,
+      whereArgs: category != null ? [category] : null,
+      orderBy: 'date ASC, id ASC',
+    );
+    return rows.map(HolidayModel.fromMap).toList(growable: false);
   }
 }

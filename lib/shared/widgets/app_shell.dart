@@ -33,7 +33,7 @@ class AppShell extends ConsumerWidget {
         Icons.star_rounded,
         strings.festivalsTab,
       ),
-      (Icons.settings_outlined, Icons.settings_rounded, strings.settingsTab),
+      (Icons.grid_view_outlined, Icons.grid_view_rounded, strings.moreTab),
     ];
 
     return Scaffold(

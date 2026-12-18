@@ -51,6 +51,10 @@ void main() {
     expect(day.yogaName, 'வியதீபாதம்');
     expect(day.karanaName, 'பாலவம்');
     expect(day.timelineEvents, isNotEmpty);
+    expect(day.nallaNeram, isNotEmpty);
+    expect(day.durMuhurtham, isNotEmpty);
+    expect(day.varjyam, isNotEmpty);
+    expect(day.shoolamDirection, 'மேற்கு');
   });
 
   test('verifies all 1461 dates from 2026-01-01 to 2029-12-31 load', () async {
@@ -91,5 +95,12 @@ void main() {
 
     final allObs = await repo.getAllObservances(locationId: 1);
     expect(allObs.length, greaterThan(900));
+
+    final national = await repo.getHolidays(category: 'national');
+    expect(national.length, 3);
+    final govt = await repo.getHolidays(category: 'government');
+    expect(govt.length, 23);
+    final religious = await repo.getHolidays(category: 'religious');
+    expect(religious.length, 18);
   });
 }

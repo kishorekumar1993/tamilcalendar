@@ -6,6 +6,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/database/panchangam_database.dart';
 import '../../core/utils/date_time_utils.dart';
 import '../../data/models/daily_panchangam_model.dart';
+import '../../data/models/holiday_model.dart';
 import '../../data/models/location_model.dart';
 import '../../data/models/observance_model.dart';
 import '../../data/repositories/panchangam_repository.dart';
@@ -257,10 +258,15 @@ final upcomingObservancesProvider =
   );
 });
 
-/// All 2026 observances for the currently selected location.
+/// All 2026-2029 observances for the currently selected location.
 final allObservancesProvider =
     FutureProvider<List<ObservanceModel>>((ref) async {
   final repo = ref.watch(panchangamRepositoryProvider);
   final locationId = ref.watch(selectedLocationIdProvider);
   return repo.getAllObservances(locationId: locationId);
+});
+
+/// Official National, TN Government, and Religious holidays from `holidays`.
+final allHolidaysProvider = FutureProvider<List<HolidayModel>>((ref) async {
+  return ref.watch(panchangamRepositoryProvider).getHolidays();
 });

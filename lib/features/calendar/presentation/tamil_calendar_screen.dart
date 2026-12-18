@@ -633,7 +633,7 @@ class _SelectedDayHeritageCard extends StatelessWidget {
   final AppStrings strings;
   final VoidCallback onOpenFull;
 
-  static const double _bannerHeight = 150;
+  static const double _bannerHeight = 116;
 
   @override
   Widget build(BuildContext context) {

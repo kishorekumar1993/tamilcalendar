@@ -65,4 +65,15 @@ class DateTimeUtils {
   static DateTime dateOnly(DateTime date) {
     return DateTime(date.year, date.month, date.day);
   }
+
+  /// Returns `true` if [now] falls within the ISO-8601 [startIso]..[endIso]
+  /// interval (comparing wall-clock date & time).
+  static bool isWithinWindow(DateTime now, String? startIso, String? endIso) {
+    if (startIso == null || endIso == null) return false;
+    final start = DateTime.tryParse(startIso);
+    final end = DateTime.tryParse(endIso);
+    if (start == null || end == null) return false;
+    final utcNow = now.toUtc();
+    return !utcNow.isBefore(start.toUtc()) && utcNow.isBefore(end.toUtc());
+  }
 }

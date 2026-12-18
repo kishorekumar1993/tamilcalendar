@@ -6,48 +6,114 @@ import '../../../../core/utils/date_time_utils.dart';
 import '../../../../data/models/daily_panchangam_model.dart';
 import '../../../../shared/widgets/premium_card.dart';
 
-/// Card displaying Rahu Kalam, Yamagandam, Kuligai, and Abhijit Muhurtham
-/// with pill badges and tabular time ranges.
+/// Unified card displaying auspicious timings (Brahma Muhurtham, Abhijit),
+/// inauspicious timings (Rahu Kalam, Yamagandam, Kuligai), and Moonrise/Moonset.
 class DailyTimingsCard extends StatelessWidget {
   const DailyTimingsCard({
     super.key,
     required this.panchangam,
     required this.strings,
+    this.showMoonTimings = false,
+    this.onViewAllMuhurtham,
   });
 
   final DailyPanchangamModel panchangam;
   final AppStrings strings;
+  final bool showMoonTimings;
+  final VoidCallback? onViewAllMuhurtham;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final auspiciousColor =
         isDark ? AppTheme.auspiciousDark : AppTheme.auspiciousLight;
     final inauspiciousColor =
         isDark ? AppTheme.inauspiciousDark : AppTheme.inauspiciousLight;
+    final now = DateTime.now();
+    final isToday = panchangam.date == DateTimeUtils.toIsoDate(now);
 
     return PremiumCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.schedule_rounded,
-                size: 18,
-                color: theme.colorScheme.primary,
-              ),
+              Icon(Icons.schedule_rounded, size: 18, color: cs.primary),
               const SizedBox(width: 8),
-              Text(
-                strings.dailyTimings,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  strings.dailyTimings,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
+              if (onViewAllMuhurtham != null)
+                InkWell(
+                  onTap: onViewAllMuhurtham,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          strings.muhurthamTab,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: cs.primary,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: cs.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
+          if (panchangam.nallaNeram.isNotEmpty) ...[
+            _TimingRow(
+              label: strings.nallaNeram,
+              range: panchangam.nallaNeram
+                  .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
+                  .join('\n'),
+              badge: strings.auspicious,
+              accentColor: auspiciousColor,
+              highlight: true,
+              isLive: isToday &&
+                  panchangam.nallaNeram.any(
+                    (s) => DateTimeUtils.isWithinWindow(now, s.start, s.end),
+                  ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (panchangam.gowriNallaNeram.isNotEmpty) ...[
+            _TimingRow(
+              label: strings.gowriNallaNeram,
+              range: panchangam.gowriNallaNeram
+                  .take(2)
+                  .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
+                  .join('\n'),
+              badge: strings.auspicious,
+              accentColor: auspiciousColor,
+              isLive: isToday &&
+                  panchangam.gowriNallaNeram.any(
+                    (s) => DateTimeUtils.isWithinWindow(now, s.start, s.end),
+                  ),
+            ),
+            const SizedBox(height: 8),
+          ],
           _TimingRow(
             label: strings.abhijitMuhurtham,
             range: DateTimeUtils.formatTimeRange(
@@ -57,6 +123,28 @@ class DailyTimingsCard extends StatelessWidget {
             badge: strings.auspicious,
             accentColor: auspiciousColor,
             highlight: true,
+            isLive: isToday &&
+                DateTimeUtils.isWithinWindow(
+                  now,
+                  panchangam.abhijitStart,
+                  panchangam.abhijitEnd,
+                ),
+          ),
+          const SizedBox(height: 8),
+          _TimingRow(
+            label: strings.brahmaMuhurtham,
+            range: DateTimeUtils.formatTimeRange(
+              panchangam.brahmaMuhurthamStart,
+              panchangam.brahmaMuhurthamEnd,
+            ),
+            badge: strings.auspicious,
+            accentColor: auspiciousColor,
+            isLive: isToday &&
+                DateTimeUtils.isWithinWindow(
+                  now,
+                  panchangam.brahmaMuhurthamStart,
+                  panchangam.brahmaMuhurthamEnd,
+                ),
           ),
           const Divider(height: 18),
           _TimingRow(
@@ -67,6 +155,12 @@ class DailyTimingsCard extends StatelessWidget {
             ),
             badge: strings.inauspicious,
             accentColor: inauspiciousColor,
+            isLive: isToday &&
+                DateTimeUtils.isWithinWindow(
+                  now,
+                  panchangam.rahuKalamStart,
+                  panchangam.rahuKalamEnd,
+                ),
           ),
           const SizedBox(height: 10),
           _TimingRow(
@@ -77,6 +171,12 @@ class DailyTimingsCard extends StatelessWidget {
             ),
             badge: strings.inauspicious,
             accentColor: inauspiciousColor,
+            isLive: isToday &&
+                DateTimeUtils.isWithinWindow(
+                  now,
+                  panchangam.yamagandamStart,
+                  panchangam.yamagandamEnd,
+                ),
           ),
           const SizedBox(height: 10),
           _TimingRow(
@@ -87,6 +187,121 @@ class DailyTimingsCard extends StatelessWidget {
             ),
             badge: strings.inauspicious,
             accentColor: inauspiciousColor,
+            isLive: isToday &&
+                DateTimeUtils.isWithinWindow(
+                  now,
+                  panchangam.kuligaiStart,
+                  panchangam.kuligaiEnd,
+                ),
+          ),
+          if (panchangam.durMuhurtham.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _TimingRow(
+              label: strings.durMuhurtham,
+              range: panchangam.durMuhurtham
+                  .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
+                  .join('\n'),
+              badge: strings.inauspicious,
+              accentColor: inauspiciousColor,
+              isLive: isToday &&
+                  panchangam.durMuhurtham.any(
+                    (s) => DateTimeUtils.isWithinWindow(now, s.start, s.end),
+                  ),
+            ),
+          ],
+          if (panchangam.varjyam.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            _TimingRow(
+              label: strings.varjyam,
+              range: panchangam.varjyam
+                  .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
+                  .join('\n'),
+              badge: strings.inauspicious,
+              accentColor: inauspiciousColor,
+              isLive: isToday &&
+                  panchangam.varjyam.any(
+                    (s) => DateTimeUtils.isWithinWindow(now, s.start, s.end),
+                  ),
+            ),
+          ],
+          if (showMoonTimings) ...[
+            const Divider(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: _MoonMiniTile(
+                    icon: Icons.nightlight_round,
+                    label: strings.moonrise,
+                    time: DateTimeUtils.formatTime(panchangam.moonrise),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _MoonMiniTile(
+                    icon: Icons.bedtime_off_rounded,
+                    label: strings.moonset,
+                    time: DateTimeUtils.formatTime(panchangam.moonset),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MoonMiniTile extends StatelessWidget {
+  const _MoonMiniTile({
+    required this.icon,
+    required this.label,
+    required this.time,
+  });
+
+  final IconData icon;
+  final String label;
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: const Color(0xFF4A55A2)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Text(
+                  time,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -101,6 +316,7 @@ class _TimingRow extends StatelessWidget {
     required this.badge,
     required this.accentColor,
     this.highlight = false,
+    this.isLive = false,
   });
 
   final String label;
@@ -108,19 +324,24 @@ class _TimingRow extends StatelessWidget {
   final String badge;
   final Color accentColor;
   final bool highlight;
+  final bool isLive;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final showBox = highlight || isLive;
 
     return Container(
-      padding: highlight
+      padding: showBox
           ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8)
           : const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      decoration: highlight
+      decoration: showBox
           ? BoxDecoration(
-              color: accentColor.withValues(alpha: 0.08),
+              color: accentColor.withValues(alpha: isLive ? 0.14 : 0.08),
               borderRadius: BorderRadius.circular(12),
+              border: isLive
+                  ? Border.all(color: accentColor.withValues(alpha: 0.4))
+                  : null,
             )
           : null,
       child: Row(
@@ -138,11 +359,40 @@ class _TimingRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (isLive) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: accentColor,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          'LIVE',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontSize: 9,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 Text(
                   badge,

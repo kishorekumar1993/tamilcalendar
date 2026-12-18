@@ -13,6 +13,11 @@ enum PanchangamEmblemType {
   panchangamBook,
   muhurthamLamp,
   templeFestivals,
+  nationalHoliday,
+  governmentHoliday,
+  christianFestival,
+  muslimFestival,
+  jainFestival,
 }
 
 /// Crisp, culturally authentic custom-painted vector emblems for Tamil
@@ -93,6 +98,16 @@ class _EmblemPainter extends CustomPainter {
         _paintDiyaLamp(canvas, w, h);
       case PanchangamEmblemType.templeFestivals:
         _paintTempleGopuram(canvas, w, h);
+      case PanchangamEmblemType.nationalHoliday:
+        _paintAshokaChakra(canvas, center, w);
+      case PanchangamEmblemType.governmentHoliday:
+        _paintGovtBuilding(canvas, w, h);
+      case PanchangamEmblemType.christianFestival:
+        _paintCross(canvas, w, h);
+      case PanchangamEmblemType.muslimFestival:
+        _paintCrescentStar(canvas, center, w);
+      case PanchangamEmblemType.jainFestival:
+        _paintDharmaWheel(canvas, center, w);
     }
   }
 
@@ -398,6 +413,115 @@ class _EmblemPainter extends CustomPainter {
       ),
       Paint()..color = const Color(0xFFFFE19C),
     );
+  }
+
+  void _paintAshokaChakra(Canvas canvas, Offset center, double w) {
+    final ring = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2;
+    canvas.drawCircle(center, w * 0.4, ring);
+    canvas.drawCircle(center, w * 0.08, Paint()..color = _gold);
+    final spoke = Paint()
+      ..color = color
+      ..strokeWidth = 1.2;
+    for (int i = 0; i < 12; i++) {
+      final a = (2 * math.pi / 12) * i;
+      canvas.drawLine(
+        center,
+        Offset(
+          center.dx + w * 0.38 * math.cos(a),
+          center.dy + w * 0.38 * math.sin(a),
+        ),
+        spoke,
+      );
+    }
+  }
+
+  void _paintGovtBuilding(Canvas canvas, double w, double h) {
+    final roof = Path()
+      ..moveTo(w * 0.5, h * 0.14)
+      ..lineTo(w * 0.88, h * 0.36)
+      ..lineTo(w * 0.12, h * 0.36)
+      ..close();
+    canvas.drawPath(roof, Paint()..color = _gold);
+    for (final x in [0.22, 0.44, 0.66]) {
+      canvas.drawRect(
+        Rect.fromLTWH(w * x, h * 0.4, w * 0.12, h * 0.36),
+        Paint()..color = color,
+      );
+    }
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.12, h * 0.78, w * 0.76, h * 0.1),
+        const Radius.circular(3),
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  void _paintCross(Canvas canvas, double w, double h) {
+    final paint = Paint()..color = color;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.42, h * 0.12, w * 0.16, h * 0.76),
+        const Radius.circular(3),
+      ),
+      paint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.22, h * 0.3, w * 0.56, h * 0.16),
+        const Radius.circular(3),
+      ),
+      paint,
+    );
+  }
+
+  void _paintCrescentStar(Canvas canvas, Offset center, double w) {
+    final moon = Path()
+      ..addOval(Rect.fromCircle(center: center, radius: w * 0.38));
+    final cut = Path()
+      ..addOval(
+        Rect.fromCircle(
+          center: Offset(center.dx + w * 0.15, center.dy - w * 0.06),
+          radius: w * 0.31,
+        ),
+      );
+    canvas.drawPath(
+      Path.combine(PathOperation.difference, moon, cut),
+      Paint()..color = color,
+    );
+    _drawStar(
+      canvas,
+      Offset(center.dx + w * 0.22, center.dy - w * 0.12),
+      w * 0.14,
+      _gold,
+      5,
+    );
+  }
+
+  void _paintDharmaWheel(Canvas canvas, Offset center, double w) {
+    final ring = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2;
+    canvas.drawCircle(center, w * 0.38, ring);
+    canvas.drawCircle(center, w * 0.1, Paint()..color = _gold);
+    final spoke = Paint()
+      ..color = color
+      ..strokeWidth = 1.6;
+    for (int i = 0; i < 8; i++) {
+      final a = (2 * math.pi / 8) * i;
+      canvas.drawLine(
+        center,
+        Offset(
+          center.dx + w * 0.36 * math.cos(a),
+          center.dy + w * 0.36 * math.sin(a),
+        ),
+        spoke,
+      );
+    }
   }
 
   @override

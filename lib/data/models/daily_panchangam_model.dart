@@ -1,7 +1,24 @@
+import 'dart:convert';
+
 import 'timeline_event_model.dart';
 
+/// Represents a time window parsed from `raw_json` (Nalla Neram, Gowri, etc.).
+class TimeSlotModel {
+  const TimeSlotModel({
+    required this.start,
+    required this.end,
+    this.label,
+    this.isAuspicious = true,
+  });
+
+  final String start;
+  final String end;
+  final String? label;
+  final bool isAuspicious;
+}
+
 /// Complete daily Panchangam record from `daily_panchangam` joined with
-/// `observances` and `timeline_events`.
+/// `observances` and `timeline_events`, plus `raw_json` timings.
 class DailyPanchangamModel {
   const DailyPanchangamModel({
     required this.locationId,
@@ -49,6 +66,12 @@ class DailyPanchangamModel {
     required this.brahmaMuhurthamEnd,
     this.observances = const [],
     this.timelineEvents = const [],
+    this.nallaNeram = const [],
+    this.gowriNallaNeram = const [],
+    this.durMuhurtham = const [],
+    this.varjyam = const [],
+    this.shoolamDirection,
+    this.shoolamPariharam,
   });
 
   final int locationId;
@@ -96,12 +119,111 @@ class DailyPanchangamModel {
   final String brahmaMuhurthamEnd;
   final List<String> observances;
   final List<TimelineEventModel> timelineEvents;
+  final List<TimeSlotModel> nallaNeram;
+  final List<TimeSlotModel> gowriNallaNeram;
+  final List<TimeSlotModel> durMuhurtham;
+  final List<TimeSlotModel> varjyam;
+  final String? shoolamDirection;
+  final String? shoolamPariharam;
 
   factory DailyPanchangamModel.fromMap(
     Map<String, Object?> map, {
     List<String> observances = const [],
     List<TimelineEventModel> timelineEvents = const [],
   }) {
+    final nallaNeram = <TimeSlotModel>[];
+    final gowriNallaNeram = <TimeSlotModel>[];
+    final durMuhurtham = <TimeSlotModel>[];
+    final varjyam = <TimeSlotModel>[];
+    String? shoolamDir;
+    String? shoolamPari;
+
+    final rawJsonStr = map['raw_json'] as String?;
+    if (rawJsonStr != null && rawJsonStr.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawJsonStr);
+        if (decoded is Map<String, dynamic>) {
+          final timings = decoded['day_timings'];
+          if (timings is Map<String, dynamic>) {
+            final nn = timings['nalla_neram'];
+            if (nn is List) {
+              for (final slot in nn) {
+                if (slot is Map<String, dynamic> &&
+                    slot['is_net_auspicious'] == true &&
+                    slot['start'] is String &&
+                    slot['end'] is String) {
+                  nallaNeram.add(TimeSlotModel(
+                    start: slot['start'] as String,
+                    end: slot['end'] as String,
+                    isAuspicious: true,
+                  ));
+                }
+              }
+            }
+
+            final dur = timings['dur_muhurtham'];
+            if (dur is List) {
+              for (final slot in dur) {
+                if (slot is Map<String, dynamic> &&
+                    slot['start'] is String &&
+                    slot['end'] is String) {
+                  durMuhurtham.add(TimeSlotModel(
+                    start: slot['start'] as String,
+                    end: slot['end'] as String,
+                    isAuspicious: false,
+                  ));
+                }
+              }
+            }
+
+            final varj = timings['varjyam'];
+            if (varj is List) {
+              for (final slot in varj) {
+                if (slot is Map<String, dynamic> &&
+                    slot['start'] is String &&
+                    slot['end'] is String) {
+                  varjyam.add(TimeSlotModel(
+                    start: slot['start'] as String,
+                    end: slot['end'] as String,
+                    label: slot['nakshatram'] as String?,
+                    isAuspicious: false,
+                  ));
+                }
+              }
+            }
+
+            final gowri = timings['gowri_panchangam'];
+            if (gowri is Map<String, dynamic>) {
+              final daySlots = gowri['net_auspicious_day_slots'] ?? gowri['day'];
+              if (daySlots is List) {
+                for (final slot in daySlots) {
+                  if (slot is Map<String, dynamic> &&
+                      slot['is_net_auspicious'] == true &&
+                      slot['start'] is String &&
+                      slot['end'] is String) {
+                    gowriNallaNeram.add(TimeSlotModel(
+                      start: slot['start'] as String,
+                      end: slot['end'] as String,
+                      label: slot['name'] as String?,
+                      isAuspicious: true,
+                    ));
+                  }
+                }
+              }
+            }
+          }
+
+          final shoolam = decoded['shoolam'];
+          if (shoolam is Map<String, dynamic>) {
+            shoolamDir = shoolam['direction'] as String?;
+            shoolamPari = shoolam['pariharam'] as String?;
+          }
+        }
+      } catch (_) {
+        // Safely ignore malformed optional raw_json
+      }
+    }
+
     return DailyPanchangamModel(
       locationId: (map['location_id'] as num).toInt(),
       date: map['date'] as String,
@@ -149,6 +271,12 @@ class DailyPanchangamModel {
       brahmaMuhurthamEnd: map['brahma_muhurtham_end'] as String,
       observances: observances,
       timelineEvents: timelineEvents,
+      nallaNeram: nallaNeram,
+      gowriNallaNeram: gowriNallaNeram,
+      durMuhurtham: durMuhurtham,
+      varjyam: varjyam,
+      shoolamDirection: shoolamDir,
+      shoolamPariharam: shoolamPari,
     );
   }
 }

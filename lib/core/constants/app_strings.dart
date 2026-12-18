@@ -35,6 +35,32 @@ class AppStrings {
   String get muhurthamSubtitle =>
       isTamil ? 'சுப & அசுப நேரங்கள்' : 'Auspicious & Inauspicious Windows';
   String get settingsTab => isTamil ? 'அமைப்புகள்' : 'Settings';
+  String get moreTab => isTamil ? 'மேலும்' : 'More';
+  String get moreTitle => isTamil ? 'மேலும் சேவைகள்' : 'More & Tools';
+  String get moreSubtitle => isTamil
+      ? 'முகூர்த்தம் • திருக்குறள் • நினைவூட்டல் • கருவிகள்'
+      : 'Muhurtham • Thirukkural • Reminders • Tools';
+  String get spiritualTitle =>
+      isTamil ? 'தினசரி ஆன்மீகம்' : 'Daily Spiritual';
+  String get spiritualSubtitle => isTamil
+      ? 'திருக்குறள் • சிந்தனை • ஸ்லோகம்'
+      : 'Thirukkural • Thought • Slokam';
+  String get remindersTitle =>
+      isTamil ? 'தனிப்பட்ட நினைவூட்டல்' : 'Personal Reminders';
+  String get remindersSubtitle => isTamil
+      ? 'பிறந்தநாள் • திருமண நாள் • திதி நினைவூட்டல்'
+      : 'Birthdays • Anniversaries • Thithi';
+  String get toolsTitle =>
+      isTamil ? 'பஞ்சாங்க கருவிகள்' : 'Date & Time Tools';
+  String get toolsSubtitle => isTamil
+      ? 'தமிழ் தேதி மாற்றி • வயது • நாழிகை'
+      : 'Date Converter • Age • Nazhigai';
+  String get nallaNeram => isTamil ? 'நல்ல நேரம்' : 'Nalla Neram';
+  String get gowriNallaNeram =>
+      isTamil ? 'கௌரி நல்ல நேரம்' : 'Gowri Nalla Neram';
+  String get durMuhurtham => isTamil ? 'துர்முகூர்த்தம்' : 'Dur Muhurtham';
+  String get varjyam => isTamil ? 'வர்ஜ்யம்' : 'Varjyam';
+  String get shoolam => isTamil ? 'சூலம்' : 'Shoolam';
   String get settingsSubtitle => isTamil
       ? 'மொழி • தோற்றம் • அறிவிப்புகள்'
       : 'Language • Theme • Notifications';
@@ -93,6 +119,12 @@ class AppStrings {
   String get pradosham => isTamil ? 'பிரதோஷம்' : 'Pradosham';
   String get majorFestivals =>
       isTamil ? 'முக்கிய விழாக்கள்' : 'Major Festivals';
+  String get nationalHolidays =>
+      isTamil ? 'தேசிய விடுமுறை' : 'National Holidays';
+  String get govtHolidays =>
+      isTamil ? 'அரசு விடுமுறை' : 'TN Govt Holidays';
+  String get religiousFestivals =>
+      isTamil ? 'மத & கலாச்சார விழாக்கள்' : 'Religious Festivals';
   String get vrathamDays => isTamil ? 'விரத நாட்கள்' : 'Vratham & Observances';
   String get monthFestivals =>
       isTamil ? 'இம்மாத விழாக்கள் & விரதங்கள்' : 'This Month Festivals & Vratham';
