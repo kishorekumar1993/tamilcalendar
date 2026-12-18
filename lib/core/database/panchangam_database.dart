@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,7 +46,8 @@ class PanchangamDatabase {
       // Verify the opened database is readable and not corrupted.
       await db.rawQuery('SELECT 1 FROM daily_panchangam LIMIT 1');
       return db;
-    } catch (_) {
+    } catch (e, st) {
+      debugPrint('PanchangamDatabase recovery triggered: $e\n$st');
       // Self-heal if an interrupted copy or stale file caused corruption.
       await _provisionFromAsset(dbPath, prefs);
       return openDatabase(dbPath, readOnly: true);

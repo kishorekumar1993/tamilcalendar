@@ -23,19 +23,21 @@ class PremiumCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? AppTheme.cardDark : AppTheme.cardLight;
     final borderColor = accentBorderColor ??
-        (isDark ? AppTheme.borderDark : AppTheme.borderLight);
+        (isDark
+            ? AppTheme.borderDark
+            : AppTheme.borderLight.withValues(alpha: 0.8));
 
     return Container(
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: borderColor, width: 1),
+        border: Border.all(color: borderColor, width: 0.9),
         boxShadow: isDark
             ? null
             : [
                 BoxShadow(
-                  color: const Color(0xFF5C3D1E).withValues(alpha: 0.055),
-                  blurRadius: 18,
+                  color: const Color(0xFF5C3D1E).withValues(alpha: 0.045),
+                  blurRadius: 20,
                   offset: const Offset(0, 6),
                 ),
               ],
@@ -125,6 +127,58 @@ class IconBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(icon, color: color, size: iconSize),
+    );
+  }
+}
+
+/// Consistent error state with a retry button for async data screens.
+class AsyncErrorView extends StatelessWidget {
+  const AsyncErrorView({
+    super.key,
+    required this.message,
+    required this.onRetry,
+    this.retryLabel = 'Retry',
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+  final String retryLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: PremiumCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.error_outline_rounded,
+                size: 40,
+                color: cs.error,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(retryLabel),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

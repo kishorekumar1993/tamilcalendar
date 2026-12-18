@@ -288,6 +288,12 @@ final muhurthamCategoriesProvider =
   return ref.watch(panchangamRepositoryProvider).getMuhurthamCategories();
 });
 
+/// Date counts per Subha Muhurtham category slug from `muhurtham_dates`.
+final muhurthamCategoryCountsProvider =
+    FutureProvider<Map<String, int>>((ref) async {
+  return ref.watch(panchangamRepositoryProvider).getMuhurthamCategoryCounts();
+});
+
 /// Available Muhurtham dates for a given category slug.
 final muhurthamDatesProvider =
     FutureProvider.family<List<MuhurthamDateModel>, String>((ref, slug) async {

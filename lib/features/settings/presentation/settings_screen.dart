@@ -22,19 +22,15 @@ class SettingsScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      body: Column(
+      appBar: HeritageSubAppBar(
+        title: strings.settingsTab,
+        subtitle: strings.settingsSubtitle,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
         children: [
-          HeritageHeader(
-            activeRoute: '/settings',
-            title: strings.settingsTab,
-            subtitle: strings.settingsSubtitle,
-            icon: Icons.settings_rounded,
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-              children: [
-          _SectionLabel(strings.language),
+          SectionTitle(title: strings.language),
+          const SizedBox(height: 10),
           PremiumCard(
             padding: const EdgeInsets.all(14),
             child: SegmentedButton<AppLanguage>(
@@ -55,7 +51,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          _SectionLabel(strings.theme),
+          SectionTitle(title: strings.theme),
+          const SizedBox(height: 10),
           PremiumCard(
             padding: const EdgeInsets.all(14),
             child: SegmentedButton<ThemeMode>(
@@ -83,7 +80,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          _SectionLabel(strings.notifications),
+          SectionTitle(title: strings.notifications),
+          const SizedBox(height: 10),
           PremiumCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
@@ -141,7 +139,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          _SectionLabel(strings.aboutApp),
+          SectionTitle(title: strings.aboutApp),
+          const SizedBox(height: 10),
           PremiumCard(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
@@ -157,8 +156,8 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   subtitle: Text(
                     strings.isTamil
-                        ? 'பதிப்பு 1.0.0 • தமிழ்நாடு (பொது)'
-                        : 'Version 1.0.0 • Tamil Nadu (Common)',
+                        ? 'பதிப்பு 1.0.0 • சென்னை (13.08°N, 80.27°E) குறிப்பு இடம்'
+                        : 'Version 1.0.0 • Chennai (13.08°N, 80.27°E) Reference',
                   ),
                 ),
                 const Divider(height: 1),
@@ -183,29 +182,6 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: Theme.of(context).colorScheme.primary,
-            ),
       ),
     );
   }

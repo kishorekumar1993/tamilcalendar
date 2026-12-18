@@ -7,6 +7,7 @@ import '../../../app/providers/app_providers.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../data/models/subha_muhurtham_model.dart';
+import '../../../shared/widgets/heritage_header.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 /// Dedicated Subha Muhurtham 2027 screen with featured 2027 schedules
@@ -50,9 +51,9 @@ class _SubhaMuhurthamScreenState extends ConsumerState<SubhaMuhurthamScreen> {
   Widget build(BuildContext context) {
     final strings = AppStrings(ref.watch(languageProvider));
     final catsAsync = ref.watch(muhurthamCategoriesProvider);
+    final counts = ref.watch(muhurthamCategoryCountsProvider).value ?? const {};
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
     final activeCategory = catsAsync.whenOrNull(
       data: (cats) {
@@ -75,57 +76,37 @@ class _SubhaMuhurthamScreenState extends ConsumerState<SubhaMuhurthamScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () {
-              if (canPopToList) {
-                _clearOccasion();
-              } else {
-                context.pop();
-              }
-            },
-          ),
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                activeCategory != null
-                    ? (strings.isTamil
-                        ? activeCategory.nameTa
-                        : activeCategory.nameEn)
-                    : (strings.isTamil
-                        ? 'சுபமுகூர்த்தம் 2027'
-                        : 'Subha Muhurtham 2027'),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: isDark
-                      ? const Color(0xFFFFE4B5)
-                      : const Color(0xFF6B0F17),
-                ),
-              ),
-              Text(
-                activeCategory != null
-                    ? activeCategory.tradition
-                    : (strings.isTamil
-                        ? 'சுப காரியங்கள் & முகூர்த்த நாட்கள்'
-                        : 'Auspicious Dates & Ceremonies'),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontSize: 10.5,
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+        appBar: HeritageSubAppBar(
+          onBack: () {
+            if (canPopToList) {
+              _clearOccasion();
+            } else {
+              context.pop();
+            }
+          },
+          title: activeCategory != null
+              ? (strings.isTamil
+                  ? activeCategory.nameTa
+                  : activeCategory.nameEn)
+              : (strings.isTamil
+                  ? 'சுபமுகூர்த்தம் 2027'
+                  : 'Subha Muhurtham 2027'),
+          subtitle: activeCategory != null
+              ? activeCategory.tradition
+              : (strings.isTamil
+                  ? 'சுப காரியங்கள் & முகூர்த்த நாட்கள்'
+                  : 'Auspicious Dates & Ceremonies'),
         ),
         body: catsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text('Error: $err', textAlign: TextAlign.center),
-            ),
+          error: (err, _) => AsyncErrorView(
+            message: strings.isTamil
+                ? 'முகூர்த்த விவரங்களை ஏற்ற முடியவில்லை.'
+                : 'Could not load Muhurtham schedules.',
+            onRetry: () {
+              ref.invalidate(muhurthamCategoriesProvider);
+              ref.invalidate(muhurthamCategoryCountsProvider);
+            },
           ),
           data: (categories) {
             if (activeCategory != null) {
@@ -137,12 +118,11 @@ class _SubhaMuhurthamScreenState extends ConsumerState<SubhaMuhurthamScreen> {
               );
             }
 
-            final datedSlugs = {'marriage', 'housewarming'};
             final featured = categories
-                .where((c) => datedSlugs.contains(c.slug))
+                .where((c) => (counts[c.slug] ?? 0) > 0)
                 .toList(growable: false);
             final guidance = categories
-                .where((c) => !datedSlugs.contains(c.slug))
+                .where((c) => (counts[c.slug] ?? 0) == 0)
                 .toList(growable: false);
 
             return ListView(
@@ -183,21 +163,23 @@ class _SubhaMuhurthamScreenState extends ConsumerState<SubhaMuhurthamScreen> {
                 ),
                 const SizedBox(height: 10),
                 for (final cat in featured) ...[
-                  _FeaturedScheduleCard(
-                    category: cat,
-                    isTamil: strings.isTamil,
-                    dateCountLabel: cat.slug == 'marriage'
-                        ? (strings.isTamil ? '70 நாட்கள்' : '70 Dates')
-                        : (strings.isTamil ? '12 நாட்கள்' : '12 Dates'),
-                    onTap: () => _selectOccasion(cat.slug),
-                  ),
+                  () {
+                    final cnt = counts[cat.slug] ?? 0;
+                    final label = strings.isTamil ? '$cnt நாட்கள்' : '$cnt Dates';
+                    return _FeaturedScheduleCard(
+                      category: cat,
+                      isTamil: strings.isTamil,
+                      dateCountLabel: label,
+                      onTap: () => _selectOccasion(cat.slug),
+                    );
+                  }(),
                   const SizedBox(height: 10),
                 ],
                 const SizedBox(height: 8),
                 SectionTitle(
                   title: strings.isTamil
-                      ? 'மற்ற சுப காரிய வழிகாட்டி'
-                      : 'Other Auspicious Ceremonies',
+                      ? 'சுப காரிய வழிகாட்டி (தேதிகள் விரைவில்)'
+                      : 'Ceremony Guidance (Dates Coming Soon)',
                 ),
                 const SizedBox(height: 10),
                 for (int i = 0; i < guidance.length; i += 2) ...[
@@ -342,10 +324,21 @@ class _CategoryTile extends StatelessWidget {
               children: [
                 IconBadge(icon: icon, color: color, size: 36, iconSize: 18),
                 const Spacer(),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: cs.onSurfaceVariant,
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerHighest.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    isTamil ? 'வழிகாட்டி' : 'Guidance',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 9.5,
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),

@@ -6,6 +6,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../shared/widgets/compact_date_bar.dart';
+import '../../../shared/widgets/heritage_header.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 /// Screen 5: Complete Muhurtham, Nalla Neram, Gowri Nalla Neram, Shoolam,
@@ -24,29 +25,9 @@ class MuhurthamScreen extends ConsumerWidget {
         isDark ? AppTheme.inauspiciousDark : AppTheme.inauspiciousLight;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              strings.muhurthamTitle,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: isDark
-                        ? const Color(0xFFFFE4B5)
-                        : const Color(0xFF6B0F17),
-                  ),
-            ),
-            Text(
-              strings.muhurthamSubtitle,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontSize: 10.5,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-          ],
-        ),
+      appBar: HeritageSubAppBar(
+        title: strings.muhurthamTitle,
+        subtitle: strings.muhurthamSubtitle,
       ),
       body: dailyAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

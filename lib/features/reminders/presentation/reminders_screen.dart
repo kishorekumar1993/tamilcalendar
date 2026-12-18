@@ -6,6 +6,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../data/models/personal_reminder_model.dart';
+import '../../../shared/widgets/heritage_header.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 const _kRemindersPrefKey = 'personal_reminders_v1';
@@ -51,8 +52,9 @@ class RemindersScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.remindersTitle),
+      appBar: HeritageSubAppBar(
+        title: strings.remindersTitle,
+        subtitle: strings.remindersSubtitle,
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openAddDialog(context, ref, strings),

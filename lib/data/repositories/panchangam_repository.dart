@@ -21,6 +21,7 @@ class PanchangamRepository {
   final Map<int, List<ObservanceModel>> _allObservancesCache = {};
   final Map<String, List<HolidayModel>> _holidaysCache = {};
   List<MuhurthamCategoryModel>? _cachedMuhurthamCategories;
+  Map<String, int>? _cachedMuhurthamCounts;
   final Map<String, List<MuhurthamDateModel>> _muhurthamDatesCache = {};
 
   /// Returns all configured locations from the `locations` table.
@@ -236,6 +237,22 @@ class PanchangamRepository {
     _cachedMuhurthamCategories =
         rows.map(MuhurthamCategoryModel.fromMap).toList(growable: false);
     return _cachedMuhurthamCategories!;
+  }
+
+  /// Returns SQLite date counts grouped by `category_slug`.
+  Future<Map<String, int>> getMuhurthamCategoryCounts() async {
+    if (_cachedMuhurthamCounts != null) {
+      return _cachedMuhurthamCounts!;
+    }
+    final db = await _databaseHelper.database;
+    final rows = await db.rawQuery(
+      'SELECT category_slug, COUNT(*) AS cnt FROM muhurtham_dates GROUP BY category_slug',
+    );
+    _cachedMuhurthamCounts = {
+      for (final row in rows)
+        row['category_slug'] as String: (row['cnt'] as num).toInt(),
+    };
+    return _cachedMuhurthamCounts!;
   }
 
   /// Returns available Muhurtham dates for [categorySlug] joined with

@@ -237,6 +237,7 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
     }
 
     if (_tab == _MainTab.all || _tab == _MainTab.holidays) {
+      final grouped = <String, ({HolidayModel primary, List<HolidayCategory> cats})>{};
       for (final h in holidays) {
         if (!matchesYear(h.date)) continue;
         if (_tab == _MainTab.all && h.category == HolidayCategory.religious) {
@@ -247,7 +248,16 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
             !h.nameTa.toLowerCase().contains(q)) {
           continue;
         }
-        entries.add(_CalendarEntry.holiday(h));
+        final key = '${h.date}|${h.nameEn.trim().toLowerCase()}';
+        final existing = grouped[key];
+        if (existing == null) {
+          grouped[key] = (primary: h, cats: [h.category]);
+        } else if (!existing.cats.contains(h.category)) {
+          existing.cats.add(h.category);
+        }
+      }
+      for (final g in grouped.values) {
+        entries.add(_CalendarEntry.holiday(g.primary, categories: g.cats));
       }
     }
 
@@ -348,6 +358,7 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
                       else
                         _HolidayRow(
                           holiday: entry.holiday!,
+                          categories: entry.holidayCategories,
                           isTamil: strings.isTamil,
                           onTap: () => _openEntry(context, entry, strings),
                         ),
@@ -382,23 +393,38 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
         isScrollControlled: true,
         showDragHandle: true,
         builder: (_) =>
-            _HolidayDetailSheet(holiday: entry.holiday!, strings: strings),
+            _HolidayDetailSheet(
+              holiday: entry.holiday!,
+              categories: entry.holidayCategories,
+              strings: strings,
+            ),
       );
     }
   }
 }
 
 class _CalendarEntry {
-  const _CalendarEntry._({this.observance, this.holiday});
+  const _CalendarEntry._({
+    this.observance,
+    this.holiday,
+    this.holidayCategories = const [],
+  });
 
   factory _CalendarEntry.observance(ObservanceModel o) =>
       _CalendarEntry._(observance: o);
 
-  factory _CalendarEntry.holiday(HolidayModel h) =>
-      _CalendarEntry._(holiday: h);
+  factory _CalendarEntry.holiday(
+    HolidayModel h, {
+    List<HolidayCategory>? categories,
+  }) =>
+      _CalendarEntry._(
+        holiday: h,
+        holidayCategories: categories ?? [h.category],
+      );
 
   final ObservanceModel? observance;
   final HolidayModel? holiday;
+  final List<HolidayCategory> holidayCategories;
 
   String get date => observance?.date ?? holiday!.date;
 }
@@ -589,11 +615,13 @@ class _SubChip extends StatelessWidget {
 class _HolidayRow extends StatelessWidget {
   const _HolidayRow({
     required this.holiday,
+    required this.categories,
     required this.isTamil,
     required this.onTap,
   });
 
   final HolidayModel holiday;
+  final List<HolidayCategory> categories;
   final bool isTamil;
   final VoidCallback onTap;
 
@@ -648,6 +676,32 @@ class _HolidayRow extends StatelessWidget {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 5,
+                    runSpacing: 4,
+                    children: [
+                      for (final cat in categories)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            _shortCatLabel(cat, isTamil),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontSize: 9.5,
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -689,6 +743,14 @@ class _HolidayRow extends StatelessWidget {
     );
   }
 
+  static String _shortCatLabel(HolidayCategory cat, bool isTamil) {
+    return switch (cat) {
+      HolidayCategory.national => isTamil ? 'தேசிய விடுமுறை' : 'National',
+      HolidayCategory.government => isTamil ? 'அரசு விடுமுறை' : 'Government',
+      HolidayCategory.religious => isTamil ? 'மத விழா' : 'Religious',
+    };
+  }
+
   static (PanchangamEmblemType, Color) _emblemForHoliday(HolidayModel h) {
     if (h.category == HolidayCategory.national) {
       return (PanchangamEmblemType.nationalHoliday, const Color(0xFF1A4B8C));
@@ -721,10 +783,12 @@ class _HolidayRow extends StatelessWidget {
 class _HolidayDetailSheet extends ConsumerWidget {
   const _HolidayDetailSheet({
     required this.holiday,
+    required this.categories,
     required this.strings,
   });
 
   final HolidayModel holiday;
+  final List<HolidayCategory> categories;
   final AppStrings strings;
 
   @override
@@ -736,11 +800,13 @@ class _HolidayDetailSheet extends ConsumerWidget {
     final locationId = ref.watch(selectedLocationIdProvider);
     final repo = ref.watch(panchangamRepositoryProvider);
 
-    final categoryLabel = switch (holiday.category) {
-      HolidayCategory.national => strings.nationalHolidays,
-      HolidayCategory.government => strings.govtHolidays,
-      HolidayCategory.religious => strings.religiousFestivals,
-    };
+    final categoryLabel = categories
+        .map((c) => switch (c) {
+              HolidayCategory.national => strings.nationalHolidays,
+              HolidayCategory.government => strings.govtHolidays,
+              HolidayCategory.religious => strings.religiousFestivals,
+            })
+        .join(' • ');
 
     return SafeArea(
       top: false,

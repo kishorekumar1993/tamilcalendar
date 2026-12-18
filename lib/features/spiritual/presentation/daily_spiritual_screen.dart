@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers/app_providers.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/heritage_header.dart';
 import '../../../shared/widgets/premium_card.dart';
 
 /// Daily Spiritual screen featuring Daily Thirukkural (குறள் + விளக்கம்),
@@ -87,8 +88,9 @@ class DailySpiritualScreen extends ConsumerWidget {
     final cs = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.spiritualTitle),
+      appBar: HeritageSubAppBar(
+        title: strings.spiritualTitle,
+        subtitle: strings.spiritualSubtitle,
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),

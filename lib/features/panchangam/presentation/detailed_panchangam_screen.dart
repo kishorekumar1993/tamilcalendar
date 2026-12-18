@@ -40,7 +40,12 @@ class DetailedPanchangamScreen extends ConsumerWidget {
           Expanded(
             child: dailyAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error: $err')),
+              error: (err, _) => AsyncErrorView(
+                message: strings.isTamil
+                    ? 'முழு பஞ்சாங்கம் தரவை ஏற்ற முடியவில்லை.'
+                    : 'Could not load detailed Panchangam.',
+                onRetry: () => ref.invalidate(dailyPanchangamProvider),
+              ),
               data: (panchangam) {
                 if (panchangam == null) {
                   return Center(child: Text(strings.noDataForDate));

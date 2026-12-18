@@ -106,15 +106,22 @@ void main() {
     final mCats = await repo.getMuhurthamCategories();
     expect(mCats.length, 11);
 
+    final counts = await repo.getMuhurthamCategoryCounts();
+    expect(counts['marriage'], 70);
+    expect(counts['housewarming'], 12);
+
+    final meta = await repo.getMetadata();
+    expect(meta['schema_version'], isNotEmpty);
+
     final marriageDates =
         await repo.getMuhurthamDates(categorySlug: 'marriage', locationId: 1);
-    expect(marriageDates.length, 70);
+    expect(marriageDates.length, counts['marriage']);
     expect(marriageDates.first.nakshatraName, isNotNull);
 
     final housewarmingDates = await repo.getMuhurthamDates(
       categorySlug: 'housewarming',
       locationId: 1,
     );
-    expect(housewarmingDates.length, 12);
+    expect(housewarmingDates.length, counts['housewarming']);
   });
 }

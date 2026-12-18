@@ -76,4 +76,30 @@ class DateTimeUtils {
     final utcNow = now.toUtc();
     return !utcNow.isBefore(start.toUtc()) && utcNow.isBefore(end.toUtc());
   }
+
+  /// Clamps [date] (normalized to midnight) to `[min, max]`.
+  static DateTime clampDate(DateTime date, DateTime min, DateTime max) {
+    final d = dateOnly(date);
+    if (d.isBefore(min)) return min;
+    if (d.isAfter(max)) return max;
+    return d;
+  }
+
+  /// Calculates exact `(years, months, days)` between [birthDate] and [today].
+  static (int, int, int) calculateAge(DateTime birthDate, DateTime today) {
+    var years = today.year - birthDate.year;
+    var months = today.month - birthDate.month;
+    var days = today.day - birthDate.day;
+    if (days < 0) {
+      final prevMonth = DateTime(today.year, today.month, 0);
+      days += prevMonth.day;
+      months--;
+    }
+    if (months < 0) {
+      months += 12;
+      years--;
+    }
+    if (years < 0) return (0, 0, 0);
+    return (years, months, days);
+  }
 }

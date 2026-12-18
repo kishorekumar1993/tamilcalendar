@@ -7,6 +7,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../data/services/ad_service.dart';
 import '../../../shared/widgets/heritage_header.dart';
+import '../../../shared/widgets/panchangam_emblems.dart';
 import '../../../shared/widgets/premium_card.dart';
 import 'widgets/daily_timings_card.dart';
 import 'widgets/panchangam_elements_grid.dart';
@@ -38,14 +39,11 @@ class HomeScreen extends ConsumerWidget {
           Expanded(
             child: dailyAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    'Error loading Panchangam: $err',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+              error: (err, _) => AsyncErrorView(
+                message: strings.isTamil
+                    ? 'பஞ்சாங்கம் தரவை ஏற்ற முடியவில்லை.'
+                    : 'Could not load daily Panchangam.',
+                onRetry: () => ref.invalidate(dailyPanchangamProvider),
               ),
               data: (panchangam) {
                 if (panchangam == null) {
@@ -156,50 +154,112 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return InkWell(
       onTap: () => context.push('/subha-muhurtham'),
-      borderRadius: BorderRadius.circular(18),
-      child: PremiumCard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? const [Color(0xFF2B1714), Color(0xFF1E1412)]
+                : const [Color(0xFFFFF8EC), Color(0xFFFDF0DB)],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: const Color(0xFFC88A1E).withValues(alpha: 0.45),
+            width: 1,
+          ),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: const Color(0xFF8B1E24).withValues(alpha: 0.06),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            IconBadge(
-              icon: Icons.favorite_rounded,
-              color: cs.primary,
-              size: 40,
-              iconSize: 20,
+            PanchangamEmblem(
+              type: PanchangamEmblemType.templeFestivals,
+              accentColor: isDark
+                  ? const Color(0xFFF2C15A)
+                  : const Color(0xFF8B1E24),
+              size: 44,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    strings.isTamil
-                        ? 'சுபமுகூர்த்தம் 2027'
-                        : 'Subha Muhurtham 2027',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          strings.isTamil
+                              ? 'சுபமுகூர்த்தம் 2027'
+                              : 'Subha Muhurtham 2027',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            color: isDark
+                                ? const Color(0xFFFFE4B5)
+                                : const Color(0xFF6B0F17),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFC88A1E)
+                              .withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          strings.isTamil ? 'சுப நாட்கள்' : 'Auspicious',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: isDark
+                                ? const Color(0xFFF2C15A)
+                                : const Color(0xFF8B5A00),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(
                     strings.isTamil
-                        ? 'திருமணம் • கிரகப்பிரவேசம் • சுப நாட்கள்'
-                        : 'Marriage • Housewarming • Auspicious Dates',
+                        ? 'திருமணம் • கிரகப்பிரவேசம் • சுப காரியங்கள்'
+                        : 'Marriage • Housewarming • Auspicious Ceremonies',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: 6),
             Icon(
               Icons.chevron_right_rounded,
-              color: cs.primary,
+              color: isDark
+                  ? const Color(0xFFF2C15A)
+                  : const Color(0xFF8B1E24),
             ),
           ],
         ),

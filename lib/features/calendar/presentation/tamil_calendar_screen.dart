@@ -42,7 +42,6 @@ class TamilCalendarScreen extends ConsumerWidget {
     final selectedDate = ref.watch(selectedDateProvider);
     final monthAsync = ref.watch(monthPanchangamProvider);
     final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final today = DateTimeUtils.dateOnly(DateTime.now());
     final canPrevMonth =
         !(year == AppConstants.minSupportedYear && month == 1);
@@ -149,32 +148,58 @@ class TamilCalendarScreen extends ConsumerWidget {
                                 : null,
                           ),
                           Expanded(
-                            child: Column(
-                              children: [
-                                Text(
-                                  englishMonthTitle,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
-                                      ?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.2,
-                                      ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(14),
+                              onTap: () => _showMonthYearPicker(
+                                context,
+                                ref,
+                                year,
+                                month,
+                              ),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 2),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          englishMonthTitle,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium
+                                              ?.copyWith(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w800,
+                                                letterSpacing: 0.2,
+                                              ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          color: Color(0xFFFFDE95),
+                                          size: 20,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      tamilSubtitle,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: const Color(0xFFFFDE95),
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  tamilSubtitle,
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(
-                                        color: const Color(0xFFFFDE95),
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                           _BannerArrowButton(
@@ -186,123 +211,6 @@ class TamilCalendarScreen extends ConsumerWidget {
                                 : null,
                           ),
                         ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Quick 1-tap Year pills (2026 - 2029)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        AppConstants.maxSupportedYear -
-                            AppConstants.minSupportedYear +
-                            1,
-                        (idx) {
-                          final y = AppConstants.minSupportedYear + idx;
-                          final isCurrentYear = y == year;
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: InkWell(
-                              onTap: () => ref
-                                  .read(calendarMonthProvider.notifier)
-                                  .setYear(y),
-                              borderRadius: BorderRadius.circular(14),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isCurrentYear
-                                      ? const Color(0xFF8B1E24)
-                                      : (isDark
-                                          ? const Color(0xFF211B18)
-                                          : const Color(0xFFFFFBF4)),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: isCurrentYear
-                                        ? const Color(0xFFE0B152)
-                                        : (isDark
-                                            ? const Color(0xFF3A302A)
-                                            : const Color(0xFFE6D6BE)),
-                                  ),
-                                ),
-                                child: Text(
-                                  '$y',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        color: isCurrentYear
-                                            ? Colors.white
-                                            : cs.onSurfaceVariant,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Quick 1-tap month pills
-                    SizedBox(
-                      height: 32,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: 12,
-                        separatorBuilder: (_, _) => const SizedBox(width: 6),
-                        itemBuilder: (context, idx) {
-                          final m = idx + 1;
-                          final isCurrent = m == month;
-                          return InkWell(
-                            onTap: () => ref
-                                .read(calendarMonthProvider.notifier)
-                                .setMonth(m),
-                            borderRadius: BorderRadius.circular(14),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 13,
-                                vertical: 5,
-                              ),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: isCurrent
-                                    ? const Color(0xFFFFF2CF)
-                                    : (isDark
-                                        ? const Color(0xFF211B18)
-                                        : const Color(0xFFFFFBF4)),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: isCurrent
-                                      ? const Color(0xFFC88A1E)
-                                      : (isDark
-                                          ? const Color(0xFF3A302A)
-                                          : const Color(0xFFE6D6BE)),
-                                ),
-                              ),
-                              child: Text(
-                                _shortMonths[idx],
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelMedium
-                                    ?.copyWith(
-                                      fontWeight: isCurrent
-                                          ? FontWeight.w800
-                                          : FontWeight.w600,
-                                      color: isCurrent
-                                          ? const Color(0xFF8B1E24)
-                                          : cs.onSurfaceVariant,
-                                    ),
-                              ),
-                            ),
-                          );
-                        },
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -358,9 +266,9 @@ class TamilCalendarScreen extends ConsumerWidget {
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 7,
-                              mainAxisSpacing: 5,
-                              crossAxisSpacing: 5,
-                              childAspectRatio: 0.88,
+                              mainAxisSpacing: 4,
+                              crossAxisSpacing: 4,
+                              childAspectRatio: 0.98,
                             ),
                             itemBuilder: (context, index) {
                               if (index < leadingEmpty) {
@@ -404,7 +312,7 @@ class TamilCalendarScreen extends ConsumerWidget {
                     // Legend Pill Strip
                     PremiumCard(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
+                          horizontal: 10, vertical: 7),
                       borderRadius: 14,
                       child: _CalendarLegend(strings: strings),
                     ),
@@ -529,43 +437,40 @@ class _CalendarDayCell extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
           gradient: isSelected
               ? const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF8E1822), Color(0xFF5D0D14)],
+                  colors: [Color(0xFF981B25), Color(0xFF5D0D14)],
                 )
               : null,
           color: isSelected
               ? null
               : hasFestival
-                  ? const Color(0xFFC88A1E).withValues(alpha: 0.14)
-                  : (isDark
-                      ? const Color(0xFF26201C)
-                      : const Color(0xFFFFFCF7)),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFFE5B85B)
-                : isToday
-                    ? cs.primary
-                    : (isDark
-                        ? const Color(0xFF382F29)
-                        : const Color(0xFFEBE0D0)),
-            width: isSelected || isToday ? 1.5 : 0.9,
-          ),
-          boxShadow: isSelected || isDark
-              ? null
-              : [
+                  ? const Color(0xFFC88A1E).withValues(alpha: isDark ? 0.22 : 0.14)
+                  : isSunday
+                      ? const Color(0xFF8B1E24)
+                          .withValues(alpha: isDark ? 0.14 : 0.05)
+                      : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          border: isSelected
+              ? Border.all(color: const Color(0xFFE5B85B), width: 1.5)
+              : isToday
+                  ? Border.all(color: const Color(0xFFC88A1E), width: 1.4)
+                  : null,
+          boxShadow: isSelected && !isDark
+              ? [
                   BoxShadow(
-                    color: const Color(0xFF6B4C35).withValues(alpha: 0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
+                    color: const Color(0xFF7B161E).withValues(alpha: 0.28),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
                   ),
-                ],
+                ]
+              : null,
         ),
         padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 2),
         child: FittedBox(
@@ -578,7 +483,8 @@ class _CalendarDayCell extends StatelessWidget {
                 '$englishDay',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   height: 1.1,
-                  fontWeight: FontWeight.w800,
+                  fontWeight:
+                      isSelected || isToday ? FontWeight.w900 : FontWeight.w700,
                   color: isSelected
                       ? Colors.white
                       : isSunday
@@ -602,7 +508,7 @@ class _CalendarDayCell extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               SizedBox(
-                height: 5,
+                height: 6,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -633,155 +539,144 @@ class _SelectedDayHeritageCard extends StatelessWidget {
   final AppStrings strings;
   final VoidCallback onOpenFull;
 
-  static const double _bannerHeight = 116;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final parsed = DateTimeUtils.parseIsoDate(record.date);
-    final artwork = ObservanceClassifier.headerAssetForDay(
-      parsed,
-      record.observances,
-    );
 
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1F1916) : const Color(0xFFFDF6EB),
-        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? const [Color(0xFF241C18), Color(0xFF1A1412)]
+              : const [Color(0xFFFFFCF5), Color(0xFFFDF2DD)],
+        ),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: isDark ? const Color(0xFF3D3128) : const Color(0xFFE5D4BA),
-          width: 1.2,
+          color: isDark ? const Color(0xFF3D3128) : const Color(0xFFE5CFA6),
+          width: 1.1,
         ),
         boxShadow: isDark
             ? null
             : [
                 BoxShadow(
-                  color: const Color(0xFF6B4C35).withValues(alpha: 0.10),
+                  color: const Color(0xFF6B4C35).withValues(alpha: 0.08),
                   blurRadius: 18,
-                  offset: const Offset(0, 8),
+                  offset: const Offset(0, 6),
                 ),
               ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          // Date-driven artwork banner: changes with the selected day.
-          SizedBox(
-            height: _bannerHeight,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 350),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  layoutBuilder: (currentChild, previousChildren) => Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ...previousChildren,
-                      ?currentChild,
-                    ],
-                  ),
+          Positioned(
+            right: -6,
+            bottom: -6,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: isDark ? 0.25 : 0.85,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
                   child: Image.asset(
-                    artwork,
-                    key: ValueKey('day-art-${record.date}-$artwork'),
-                    cacheWidth: 720,
+                    'assets/images/diya_lamp.jpg',
+                    width: 105,
+                    height: 105,
+                    cacheWidth: 240,
                     fit: BoxFit.cover,
-                    alignment: const Alignment(0, -0.1),
-                    errorBuilder: (_, _, _) => Container(
-                      color: isDark
-                          ? const Color(0xFF2B1810)
-                          : const Color(0xFFF6E6C9),
-                    ),
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0x44000000),
-                        Color(0x00000000),
-                        Color(0xCC000000),
-                      ],
-                      stops: [0.0, 0.38, 1.0],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          _GlassPill(
-                            icon: Icons.calendar_today_rounded,
-                            label: DateTimeUtils.formatDisplayDate(parsed),
-                          ),
-                          const Spacer(),
-                          _BannerActionButton(
-                            label: strings.panchangamTab,
-                            onTap: onOpenFull,
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      Text(
-                        '${record.tamilMonthName} ${record.tamilDay}',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          shadows: const [
-                            Shadow(
-                              color: Color(0x99000000),
-                              blurRadius: 6,
-                              offset: Offset(0, 1),
-                            ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: isDark
+                        ? [
+                            const Color(0xFF241C18),
+                            const Color(0xFF241C18).withValues(alpha: 0.9),
+                            const Color(0xFF1A1412).withValues(alpha: 0.45),
+                          ]
+                        : [
+                            const Color(0xFFFFFCF5),
+                            const Color(0xFFFFFCF5).withValues(alpha: 0.92),
+                            const Color(0xFFFDF2DD).withValues(alpha: 0.35),
                           ],
-                        ),
-                      ),
-                      Text(
-                        record.weekdayTamil,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFFFFE3A3),
-                          shadows: const [
-                            Shadow(
-                              color: Color(0x99000000),
-                              blurRadius: 4,
-                              offset: Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    stops: const [0.0, 0.56, 1.0],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today_rounded,
+                      size: 13,
+                      color: cs.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        DateTimeUtils.formatDisplayDate(parsed),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    _BannerActionButton(
+                      label: strings.panchangamTab,
+                      onTap: onOpenFull,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${record.tamilMonthName} ${record.tamilDay}',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: isDark
+                        ? const Color(0xFFFFE4B5)
+                        : const Color(0xFF6B0F17),
+                  ),
+                ),
+                Text(
+                  record.weekdayTamil,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: isDark
+                        ? const Color(0xFFF2C15A)
+                        : const Color(0xFF8B1E24),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 _PreviewInfoRow(
                   icon: Icons.spa_rounded,
                   label: strings.tithi,
                   value: '${record.tithiName} (${record.tithiPaksha})',
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 _PreviewInfoRow(
                   icon: Icons.stars_rounded,
                   label: strings.nakshatram,
                   value: record.nakshatraName,
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 _PreviewInfoRow(
                   icon: Icons.schedule_rounded,
                   label: strings.rahuKalam,
@@ -819,41 +714,6 @@ class _SelectedDayHeritageCard extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GlassPill extends StatelessWidget {
-  const _GlassPill({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.42),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.25),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: const Color(0xFFFFDE95)),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
           ),
         ],
       ),
@@ -1137,4 +997,100 @@ class _LegendItem extends StatelessWidget {
       ],
     );
   }
+}
+
+void _showMonthYearPicker(
+  BuildContext context,
+  WidgetRef ref,
+  int initialYear,
+  int initialMonth,
+) {
+  var pickedYear = initialYear;
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (ctx) {
+      return StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final theme = Theme.of(ctx);
+          final cs = theme.colorScheme;
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (int y = AppConstants.minSupportedYear;
+                          y <= AppConstants.maxSupportedYear;
+                          y++)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: ChoiceChip(
+                            label: Text('$y'),
+                            selected: y == pickedYear,
+                            onSelected: (_) =>
+                                setModalState(() => pickedYear = y),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 4,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 2.1,
+                    ),
+                    itemCount: 12,
+                    itemBuilder: (ctx, idx) {
+                      final m = idx + 1;
+                      final selected =
+                          pickedYear == initialYear && m == initialMonth;
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          ref
+                              .read(calendarMonthProvider.notifier)
+                              .setYearMonth(pickedYear, m);
+                          Navigator.of(ctx).pop();
+                        },
+                        child: Container(
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? cs.primary
+                                : cs.surfaceContainerHighest
+                                    .withValues(alpha: 0.45),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            TamilCalendarScreen._shortMonths[idx],
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: selected ? Colors.white : cs.onSurface,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
 }
