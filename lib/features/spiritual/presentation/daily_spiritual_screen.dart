@@ -99,24 +99,50 @@ class DailySpiritualScreen extends ConsumerWidget {
             title: strings.isTamil ? 'திருக்குறள்' : 'Daily Thirukkural',
           ),
           const SizedBox(height: 10),
-          PremiumCard(
-            accentBorderColor: const Color(0xFFC88A1E).withValues(alpha: 0.45),
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: theme.brightness == Brightness.dark
+                    ? const [Color(0xFF5A141A), Color(0xFF2D0A0D)]
+                    : const [Color(0xFF8B1620), Color(0xFF540B11)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: const Color(0xFFE0B152),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF540B11).withValues(alpha: 0.22),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   kural.$1,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: cs.primary,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
                     height: 1.5,
                   ),
                 ),
-                const Divider(height: 22),
+                Divider(
+                  height: 22,
+                  color: const Color(0xFFE0B152).withValues(alpha: 0.4),
+                ),
                 Text(
                   strings.isTamil ? kural.$2 : kural.$3,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     height: 1.45,
+                    color: const Color(0xFFFFE4B5),
                     fontWeight: FontWeight.w600,
                   ),
                 ),

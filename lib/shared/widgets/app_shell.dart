@@ -39,14 +39,20 @@ class AppShell extends ConsumerWidget {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [Color(0xFF83161F), Color(0xFF540B11)],
           ),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          boxShadow: [
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          border: Border(
+            top: BorderSide(
+              color: const Color(0xFFE0B152).withValues(alpha: 0.4),
+              width: 1,
+            ),
+          ),
+          boxShadow: const [
             BoxShadow(
               color: Color(0x33000000),
               blurRadius: 16,

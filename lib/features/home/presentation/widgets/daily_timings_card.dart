@@ -84,22 +84,33 @@ class DailyTimingsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          if (panchangam.nallaNeram.isNotEmpty) ...[
-            _TimingRow(
-              label: strings.nallaNeram,
-              range: panchangam.nallaNeram
-                  .map((s) => DateTimeUtils.formatTimeRange(s.start, s.end))
-                  .join('\n'),
-              badge: strings.auspicious,
-              accentColor: auspiciousColor,
-              highlight: true,
-              isLive: isToday &&
-                  panchangam.nallaNeram.any(
-                    (s) => DateTimeUtils.isWithinWindow(now, s.start, s.end),
-                  ),
+          if (compact) ...[
+            if (panchangam.nallaNeram.isNotEmpty) ...[
+              _EmeraldNallaNeramSpotlight(
+                slots: panchangam.nallaNeram,
+                strings: strings,
+                isToday: isToday,
+                now: now,
+              ),
+              const SizedBox(height: 12),
+            ],
+            _CompactInauspiciousCard(
+              panchangam: panchangam,
+              strings: strings,
+              inauspiciousColor: inauspiciousColor,
+              isToday: isToday,
+              now: now,
             ),
-            const SizedBox(height: 8),
-          ],
+          ] else ...[
+            if (panchangam.nallaNeram.isNotEmpty) ...[
+              _EmeraldNallaNeramSpotlight(
+                slots: panchangam.nallaNeram,
+                strings: strings,
+                isToday: isToday,
+                now: now,
+              ),
+              const SizedBox(height: 10),
+            ],
           if (!compact && panchangam.gowriNallaNeram.isNotEmpty) ...[
             _TimingRow(
               label: strings.gowriNallaNeram,
@@ -228,6 +239,7 @@ class DailyTimingsCard extends StatelessWidget {
                   ),
             ),
           ],
+          ],
           if (showMoonTimings) ...[
             const Divider(height: 20),
             Row(
@@ -333,21 +345,18 @@ class _TimingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final showBox = highlight || isLive;
 
     return Container(
-      padding: showBox
-          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 8)
-          : const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      decoration: showBox
-          ? BoxDecoration(
-              color: accentColor.withValues(alpha: isLive ? 0.14 : 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: isLive
-                  ? Border.all(color: accentColor.withValues(alpha: 0.4))
-                  : null,
-            )
-          : null,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: accentColor.withValues(
+          alpha: isLive ? 0.14 : (highlight ? 0.08 : 0.045),
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: isLive
+            ? Border.all(color: accentColor.withValues(alpha: 0.4))
+            : null,
+      ),
       child: Row(
         children: [
           Container(
@@ -424,6 +433,299 @@ class _TimingRow extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _EmeraldNallaNeramSpotlight extends StatelessWidget {
+  const _EmeraldNallaNeramSpotlight({
+    required this.slots,
+    required this.strings,
+    required this.isToday,
+    required this.now,
+  });
+
+  final List<TimeSlotModel> slots;
+  final AppStrings strings;
+  final bool isToday;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final anyLive = isToday &&
+        slots.any((s) => DateTimeUtils.isWithinWindow(now, s.start, s.end));
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1A603D), Color(0xFF0E3D26)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFC88A1E), width: 1.1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0E3D26).withValues(alpha: 0.25),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (anyLive) ...[
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF288454),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: const Color(0xFF7BE4A7).withValues(alpha: 0.5),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.circle,
+                          size: 7,
+                          color: Color(0xFF9DF5BF),
+                        ),
+                        SizedBox(width: 4),
+                        Text(
+                          'LIVE',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+                Text(
+                  strings.nallaNeram,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  anyLive
+                      ? '${strings.auspicious} • ${strings.isTamil ? 'இப்போது' : 'Now'}'
+                      : strings.auspicious,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: const Color(0xFFC7EBD7),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: List.generate(slots.length, (i) {
+              final s = slots[i];
+              final slotLive = isToday &&
+                  DateTimeUtils.isWithinWindow(now, s.start, s.end);
+              final text = DateTimeUtils.formatTimeRange(s.start, s.end);
+              final highlightPill = slotLive || (i == slots.length - 1);
+              return Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+                child: highlightPill
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0A2E1C).withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: const Color(0xFFE0B152)
+                                .withValues(alpha: 0.8),
+                          ),
+                        ),
+                        child: Text(
+                          text,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: const Color(0xFFFFE4B5),
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      )
+                    : Text(
+                        text,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CompactInauspiciousCard extends StatelessWidget {
+  const _CompactInauspiciousCard({
+    required this.panchangam,
+    required this.strings,
+    required this.inauspiciousColor,
+    required this.isToday,
+    required this.now,
+  });
+
+  final DailyPanchangamModel panchangam;
+  final AppStrings strings;
+  final Color inauspiciousColor;
+  final bool isToday;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final rows = [
+      (
+        strings.rahuKalam,
+        DateTimeUtils.formatTimeRange(
+          panchangam.rahuKalamStart,
+          panchangam.rahuKalamEnd,
+        ),
+        isToday &&
+            DateTimeUtils.isWithinWindow(
+              now,
+              panchangam.rahuKalamStart,
+              panchangam.rahuKalamEnd,
+            ),
+      ),
+      (
+        strings.yamagandam,
+        DateTimeUtils.formatTimeRange(
+          panchangam.yamagandamStart,
+          panchangam.yamagandamEnd,
+        ),
+        isToday &&
+            DateTimeUtils.isWithinWindow(
+              now,
+              panchangam.yamagandamStart,
+              panchangam.yamagandamEnd,
+            ),
+      ),
+      (
+        strings.kuligai,
+        DateTimeUtils.formatTimeRange(
+          panchangam.kuligaiStart,
+          panchangam.kuligaiEnd,
+        ),
+        isToday &&
+            DateTimeUtils.isWithinWindow(
+              now,
+              panchangam.kuligaiStart,
+              panchangam.kuligaiEnd,
+            ),
+      ),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF241D1A) : const Color(0xFFFFFCF7),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? const Color(0xFF3A302B) : const Color(0xFFEBE1D3),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Column(
+        children: List.generate(rows.length, (i) {
+          final r = rows[i];
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: inauspiciousColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            r.$1,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            strings.inauspicious,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: inauspiciousColor.withValues(alpha: 0.85),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: r.$3
+                            ? inauspiciousColor.withValues(alpha: 0.18)
+                            : inauspiciousColor.withValues(alpha: 0.09),
+                        borderRadius: BorderRadius.circular(20),
+                        border: r.$3
+                            ? Border.all(
+                                color: inauspiciousColor.withValues(alpha: 0.5),
+                              )
+                            : null,
+                      ),
+                      child: Text(
+                        r.$2,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: inauspiciousColor,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (i < rows.length - 1) const Divider(height: 1),
+            ],
+          );
+        }),
       ),
     );
   }

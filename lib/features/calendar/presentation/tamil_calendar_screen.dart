@@ -215,50 +215,98 @@ class TamilCalendarScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 10),
 
-                    // Calendar Grid Card
-                    PremiumCard(
-                      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                    // Gold-Topped Heritage Calendar Grid Card
+                    Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFF1E1917)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF332B27)
+                              : const Color(0xFFEAE1D5).withValues(alpha: 0.85),
+                          width: 0.9,
+                        ),
+                        boxShadow: Theme.of(context).brightness ==
+                                Brightness.dark
+                            ? null
+                            : [
+                                BoxShadow(
+                                  color: const Color(0xFF5C3D1E)
+                                      .withValues(alpha: 0.055),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                      ),
                       child: Column(
                         children: [
-                          Row(
-                            children: List.generate(7, (i) {
-                              final label = strings.isTamil
-                                  ? _tamilWeekdays[i]
-                                  : _englishWeekdays[i];
-                              final isSun = i == 0;
-                              return Expanded(
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(
-                                      horizontal: 2),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 5),
-                                  decoration: isSun
-                                      ? BoxDecoration(
-                                          color: const Color(0xFF8B1E24)
-                                              .withValues(alpha: 0.12),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                        )
-                                      : null,
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    label,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                          color: isSun
-                                              ? const Color(0xFF8B1E24)
-                                              : cs.onSurfaceVariant,
+                          Container(
+                            height: 3.5,
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [Color(0xFFE5B85B), Color(0xFFC88A1E)],
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                    horizontal: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? const Color(0xFF2A211C)
+                                        : const Color(0xFFF9EFE0),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: List.generate(7, (i) {
+                                      final label = strings.isTamil
+                                          ? _tamilWeekdays[i]
+                                          : _englishWeekdays[i];
+                                      final isSun = i == 0;
+                                      return Expanded(
+                                        child: Container(
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 4),
+                                          decoration: isSun
+                                              ? BoxDecoration(
+                                                  color: const Color(0xFF8B1E24)
+                                                      .withValues(alpha: 0.14),
+                                                  borderRadius:
+                                                      BorderRadius.circular(9),
+                                                )
+                                              : null,
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            label,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w800,
+                                                  color: isSun
+                                                      ? const Color(0xFF8B1E24)
+                                                      : cs.onSurfaceVariant,
+                                                ),
+                                          ),
                                         ),
+                                      );
+                                    }),
                                   ),
                                 ),
-                              );
-                            }),
-                          ),
-                          const SizedBox(height: 8),
-                          GridView.builder(
+                                const SizedBox(height: 8),
+                                GridView.builder(
                             padding: EdgeInsets.zero,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -302,7 +350,10 @@ class TamilCalendarScreen extends ConsumerWidget {
                                     .read(selectedDateProvider.notifier)
                                     .setDate(cellDate),
                               );
-                            },
+                                },
+                              ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -617,8 +668,21 @@ class _SelectedDayHeritageCard extends StatelessWidget {
               ),
             ),
           ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              height: 3,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFE5B85B), Color(0xFFC88A1E)],
+                ),
+              ),
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

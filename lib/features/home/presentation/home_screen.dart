@@ -134,6 +134,8 @@ class HomeScreen extends ConsumerWidget {
                         const SizedBox.shrink(),
                     const SizedBox(height: 12),
                     const AdBannerSlot(placementName: 'home'),
+                    const SizedBox(height: 6),
+                    const _TempleSilhouetteFooter(),
                   ],
                 );
               },
@@ -153,7 +155,6 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
     return InkWell(
@@ -165,33 +166,43 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: isDark
-                ? const [Color(0xFF2B1714), Color(0xFF1E1412)]
-                : const [Color(0xFFFFF8EC), Color(0xFFFDF0DB)],
+                ? const [Color(0xFF5A141A), Color(0xFF2D0A0D)]
+                : const [Color(0xFF7D151E), Color(0xFF520B11)],
           ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: const Color(0xFFC88A1E).withValues(alpha: 0.45),
-            width: 1,
+            color: const Color(0xFFE0B152),
+            width: 1.2,
           ),
-          boxShadow: isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: const Color(0xFF8B1E24).withValues(alpha: 0.06),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF540B11)
+                  .withValues(alpha: isDark ? 0.35 : 0.22),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            PanchangamEmblem(
-              type: PanchangamEmblemType.templeFestivals,
-              accentColor: isDark
-                  ? const Color(0xFFF2C15A)
-                  : const Color(0xFF8B1E24),
-              size: 44,
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE0B152).withValues(alpha: 0.16),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: const Color(0xFFE0B152).withValues(alpha: 0.55),
+                ),
+              ),
+              child: const Center(
+                child: PanchangamEmblem(
+                  type: PanchangamEmblemType.templeFestivals,
+                  accentColor: Color(0xFFFFDE95),
+                  size: 32,
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -209,31 +220,26 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w900,
-                            color: isDark
-                                ? const Color(0xFFFFE4B5)
-                                : const Color(0xFF6B0F17),
+                            color: Colors.white,
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
+                          horizontal: 8,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFC88A1E)
-                              .withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(8),
+                          color: const Color(0xFFE0B152).withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           strings.isTamil ? 'சுப நாட்கள்' : 'Auspicious',
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 9.5,
                             fontWeight: FontWeight.w800,
-                            color: isDark
-                                ? const Color(0xFFF2C15A)
-                                : const Color(0xFF8B5A00),
+                            color: const Color(0xFFFFE4B5),
                           ),
                         ),
                       ),
@@ -247,7 +253,7 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
+                      color: const Color(0xFFFFDE95).withValues(alpha: 0.9),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -255,15 +261,88 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Icon(
+            const Icon(
               Icons.chevron_right_rounded,
-              color: isDark
-                  ? const Color(0xFFF2C15A)
-                  : const Color(0xFF8B1E24),
+              color: Color(0xFFFFDE95),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class _TempleSilhouetteFooter extends StatelessWidget {
+  const _TempleSilhouetteFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tint = isDark
+        ? const Color(0xFFE0B152).withValues(alpha: 0.14)
+        : const Color(0xFF8B6A3E).withValues(alpha: 0.16);
+
+    return SizedBox(
+      height: 36,
+      width: double.infinity,
+      child: CustomPaint(painter: _TempleSilhouettePainter(color: tint)),
+    );
+  }
+}
+
+class _TempleSilhouettePainter extends CustomPainter {
+  const _TempleSilhouettePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final cx = size.width / 2;
+    final h = size.height;
+
+    // Subtle horizontal base
+    canvas.drawRect(Rect.fromLTWH(0, h - 2, size.width, 2), paint);
+
+    // Central stepped gopuram silhouette
+    final gopuram = Path()
+      ..moveTo(cx - 26, h)
+      ..lineTo(cx - 22, h - 8)
+      ..lineTo(cx - 17, h - 8)
+      ..lineTo(cx - 15, h - 16)
+      ..lineTo(cx - 10, h - 16)
+      ..lineTo(cx - 8, h - 24)
+      ..lineTo(cx - 3, h - 24)
+      ..lineTo(cx, h - 32)
+      ..lineTo(cx + 3, h - 24)
+      ..lineTo(cx + 8, h - 24)
+      ..lineTo(cx + 10, h - 16)
+      ..lineTo(cx + 15, h - 16)
+      ..lineTo(cx + 17, h - 8)
+      ..lineTo(cx + 22, h - 8)
+      ..lineTo(cx + 26, h)
+      ..close();
+    canvas.drawPath(gopuram, paint);
+
+    // Flanking side mandapam shrines
+    for (final offset in [-76.0, 76.0]) {
+      final sx = cx + offset;
+      final shrine = Path()
+        ..moveTo(sx - 14, h)
+        ..lineTo(sx - 11, h - 7)
+        ..lineTo(sx - 6, h - 7)
+        ..lineTo(sx - 4, h - 15)
+        ..lineTo(sx, h - 20)
+        ..lineTo(sx + 4, h - 15)
+        ..lineTo(sx + 6, h - 7)
+        ..lineTo(sx + 11, h - 7)
+        ..lineTo(sx + 14, h)
+        ..close();
+      canvas.drawPath(shrine, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TempleSilhouettePainter oldDelegate) =>
+      oldDelegate.color != color;
 }
