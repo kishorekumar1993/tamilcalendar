@@ -6,12 +6,12 @@ import 'package:material_ui/material_ui.dart';
 class AppTheme {
   AppTheme._();
 
-  // Light palette
-  static const Color primaryLight = Color(0xFF8B1E24); // Temple Crimson
-  static const Color secondaryLight = Color(0xFFC88A1E); // Burnished Gold
-  static const Color surfaceLight = Color(0xFFFAF6F0); // Warm Alabaster
-  static const Color cardLight = Color(0xFFFFFFFF);
-  static const Color borderLight = Color(0xFFEAE1D5);
+  // Light palette — Rich Temple Parchment, Royal Crimson & Brass Gold
+  static const Color primaryLight = Color(0xFF7A121B); // Royal Gopuram Crimson
+  static const Color secondaryLight = Color(0xFFC58318); // Temple Brass Gold
+  static const Color surfaceLight = Color(0xFFFDF6E9); // Warm Temple Parchment
+  static const Color cardLight = Color(0xFFFFFCF5); // Ivory Silk
+  static const Color borderLight = Color(0xFFE6CFA8); // Warm Sandal Gold
 
   // Dark palette
   static const Color primaryDark = Color(0xFFFF9B8A); // Soft Coral-Crimson

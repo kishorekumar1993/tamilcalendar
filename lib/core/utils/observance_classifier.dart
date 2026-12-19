@@ -132,12 +132,104 @@ class ObservanceClassifier {
     return null;
   }
 
-  /// Artwork for a single observance name (for list thumbnails and detail
-  /// sheets). Falls back to a stable scene when the name is unknown.
-  static String assetForObservance(String name) {
+  /// Returns a dedicated image path ONLY when genuinely matching artwork exists;
+  /// returns `null` otherwise so the UI can display a relevant emoji instead.
+  static String? dedicatedAssetFor(String name) {
     final trimmed = name.trim();
     final exact = _observanceAssets[trimmed];
     if (exact != null) return exact;
+    final lower = trimmed.toLowerCase();
+
+    if (lower.contains('diwali') || lower.contains('deepavali')) {
+      return 'assets/images/obs_diwali.jpg';
+    }
+    if (lower.contains('pongal')) {
+      return 'assets/images/obs_thai_pongal.jpg';
+    }
+    if (lower.contains('thai poosam') || lower.contains('thaipusam')) {
+      return 'assets/images/obs_thai_poosam.jpg';
+    }
+    if (lower.contains('tamil new year') || lower.contains('puthandu')) {
+      return 'assets/images/obs_tamil_new_year.jpg';
+    }
+    if (lower.contains('vinayagar') || lower.contains('chathurthi')) {
+      return 'assets/images/obs_vinayaka_chaturthi.jpg';
+    }
+    if (lower.contains('shivaratri') || lower.contains('shivarathiri')) {
+      return 'assets/images/obs_maha_shivarathiri.jpg';
+    }
+    if (lower.contains('amavasai')) {
+      return 'assets/images/obs_amavasai.jpg';
+    }
+    if (lower.contains('pournami')) {
+      return 'assets/images/obs_pournami.jpg';
+    }
+    if (lower.contains('christmas')) {
+      return 'assets/images/obs_christmas.jpg';
+    }
+    if (lower.contains('good friday')) {
+      return 'assets/images/obs_good_friday.jpg';
+    }
+    if (lower.contains('ramzan') ||
+        lower.contains('eid') ||
+        lower.contains('bakrid') ||
+        lower.contains('muharram') ||
+        lower.contains('milad')) {
+      return 'assets/images/obs_eid.jpg';
+    }
+    if (lower.contains('krishna')) {
+      return 'assets/images/obs_krishna_jayanthi.jpg';
+    }
+    if (lower.contains('ayudha') ||
+        lower.contains('saraswathi') ||
+        lower.contains('vijaya dasami')) {
+      return 'assets/images/obs_ayudha_pooja.jpg';
+    }
+    if (lower.contains('republic') || lower.contains('independence')) {
+      return 'assets/images/obs_india_national.jpg';
+    }
+    return null;
+  }
+
+  /// Returns a respectful, relevant emoji for holidays/festivals without a
+  /// dedicated bundled photo.
+  static String emojiFor(String name) {
+    final lower = name.toLowerCase();
+    if (lower.contains('christmas')) return '🎄';
+    if (lower.contains('good friday')) return '✝️';
+    if (lower.contains('ramzan') ||
+        lower.contains('eid') ||
+        lower.contains('bakrid') ||
+        lower.contains('muharram') ||
+        lower.contains('milad')) {
+      return '🕌';
+    }
+    if (lower.contains('mahavir')) return '🙏';
+    if (lower.contains('republic') || lower.contains('independence')) {
+      return '🇮🇳';
+    }
+    if (lower.contains('gandhi')) return '🕊️';
+    if (lower.contains('may day')) return '👷';
+    if (lower.contains('bank')) return '🏛️';
+    if (lower.contains("new year's day")) return '🎊';
+    if (lower.contains('thiruvalluvar')) return '📖';
+    if (lower.contains('uzhavar')) return '🌾';
+    if (lower.contains('krishna')) return '🦚';
+    if (lower.contains('ayudha') || lower.contains('saraswathi')) return '📚';
+    if (lower.contains('vijaya dasami')) return '🏹';
+    if (lower.contains('ugadi') || lower.contains('telugu new year')) {
+      return '🌺';
+    }
+    if (lower.contains('ambedkar')) return '⚖️';
+    return '🪔';
+  }
+
+  /// Artwork for a single observance or holiday name (uses dedicated artwork
+  /// when available, otherwise falls back to a stable heritage scene).
+  static String assetForObservance(String name) {
+    final dedicated = dedicatedAssetFor(name);
+    if (dedicated != null) return dedicated;
+    final trimmed = name.trim();
     final keyword = _keywordAsset([trimmed]);
     if (keyword != null) return keyword;
     var seed = 0;

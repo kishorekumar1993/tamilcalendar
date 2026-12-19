@@ -107,8 +107,9 @@ class TamilCalendarScreen extends ConsumerWidget {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                   children: [
-                    // Rich Maroon-Gold Month Banner
+                    // Rich Illustrated Maroon-Gold Month Banner
                     Container(
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
@@ -133,11 +134,46 @@ class TamilCalendarScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      child: Row(
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: Opacity(
+                                opacity: 0.28,
+                                child: Image.asset(
+                                  'assets/images/header_festival_lamps.jpg',
+                                  cacheWidth: 720,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) =>
+                                      const SizedBox.shrink(),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      const Color(0xFF630D14)
+                                          .withValues(alpha: 0.72),
+                                      const Color(0xFF4B090E)
+                                          .withValues(alpha: 0.8),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Row(
                         children: [
                           _BannerArrowButton(
                             icon: Icons.chevron_left_rounded,
@@ -209,6 +245,9 @@ class TamilCalendarScreen extends ConsumerWidget {
                                     .read(calendarMonthProvider.notifier)
                                     .nextMonth()
                                 : null,
+                          ),
+                        ],
+                      ),
                           ),
                         ],
                       ),

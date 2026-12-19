@@ -37,32 +37,23 @@ class UpcomingFestivalsCard extends StatelessWidget {
     final visible = maxItems != null && observances.length > maxItems!
         ? observances.take(maxItems!).toList()
         : observances;
+    final isDark = theme.brightness == Brightness.dark;
 
-    return PremiumCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.temple_hindu_rounded, size: 18, color: cs.secondary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  strings.upcomingFestivals,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              if (onViewAll != null)
-                InkWell(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(
+          title: strings.upcomingFestivals,
+          trailing: onViewAll == null
+              ? null
+              : InkWell(
                   onTap: onViewAll,
                   borderRadius: BorderRadius.circular(12),
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -82,9 +73,44 @@ class UpcomingFestivalsCard extends StatelessWidget {
                     ),
                   ),
                 ),
-            ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1E1917) : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isDark
+                  ? const Color(0xFF332B27)
+                  : const Color(0xFFEAE1D5).withValues(alpha: 0.85),
+              width: 0.9,
+            ),
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF5C3D1E).withValues(alpha: 0.045),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
           ),
-          const SizedBox(height: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 3,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFFE5B85B), Color(0xFFC88A1E)],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                child: Column(
+                  children: [
           ...List.generate(visible.length, (i) {
             final obs = visible[i];
             final badgeColor = ObservanceClassifier.colorFor(obs.name);
@@ -187,8 +213,13 @@ class UpcomingFestivalsCard extends StatelessWidget {
               ],
             );
           }),
-        ],
-      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

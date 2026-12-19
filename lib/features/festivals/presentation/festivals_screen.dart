@@ -32,8 +32,14 @@ class FestivalsScreen extends ConsumerStatefulWidget {
 class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
   _MainTab _tab = _MainTab.all;
   _VrathamSubFilter _vrathamFilter = _VrathamSubFilter.all;
-  int? _selectedYear; // null = All years (2026-2028)
+  int? _selectedYear;
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedYear = ref.read(selectedDateProvider).year;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -220,32 +226,46 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
     bool matchesYear(String dateIso) =>
         _selectedYear == null || dateIso.startsWith('$_selectedYear-');
 
+    final addedObsKeys = <String>{};
+
     if (_tab == _MainTab.all || _tab == _MainTab.festivals) {
       for (final o in obsList) {
         if (!matchesYear(o.date)) continue;
+        // 'All' shows EVERY observance (festivals + vrathams); 'Festivals' shows major festivals.
         if (_tab == _MainTab.festivals &&
-            !ObservanceClassifier.isMajorFestival(o.name)) {
-          continue;
-        }
-        if (_tab == _MainTab.all &&
             !ObservanceClassifier.isMajorFestival(o.name)) {
           continue;
         }
         if (q.isNotEmpty && !o.name.toLowerCase().contains(q)) continue;
         entries.add(_CalendarEntry.observance(o));
+        addedObsKeys.add('${o.date}|${o.name.trim().toLowerCase()}');
       }
     }
 
-    if (_tab == _MainTab.all || _tab == _MainTab.holidays) {
-      final grouped = <String, ({HolidayModel primary, List<HolidayCategory> cats})>{};
+    if (_tab == _MainTab.all ||
+        _tab == _MainTab.festivals ||
+        _tab == _MainTab.holidays) {
+      final grouped =
+          <String, ({HolidayModel primary, List<HolidayCategory> cats})>{};
       for (final h in holidays) {
         if (!matchesYear(h.date)) continue;
-        if (_tab == _MainTab.all && h.category == HolidayCategory.religious) {
-          continue; // Avoid duplicating religious items already in Festivals
+        // Filter holidays by active tab while never dropping Muslim/Christian/Jain/Hindu festivals.
+        if (_tab == _MainTab.festivals &&
+            h.category != HolidayCategory.religious) {
+          continue;
+        }
+        if (_tab == _MainTab.holidays &&
+            h.category == HolidayCategory.religious) {
+          continue;
         }
         if (q.isNotEmpty &&
             !h.nameEn.toLowerCase().contains(q) &&
             !h.nameTa.toLowerCase().contains(q)) {
+          continue;
+        }
+        // Skip only if the exact same Tamil name & date was already added from observances.
+        final obsKey = '${h.date}|${h.nameTa.trim().toLowerCase()}';
+        if (addedObsKeys.contains(obsKey)) {
           continue;
         }
         final key = '${h.date}|${h.nameEn.trim().toLowerCase()}';
@@ -334,38 +354,91 @@ class _FestivalsScreenState extends ConsumerState<FestivalsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: Text(
-                monthHeader,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: cs.primary,
-                    ),
+              padding: const EdgeInsets.only(top: 10, bottom: 8),
+              child: SectionTitle(
+                title: monthHeader,
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${items.length}',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: cs.primary,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                  ),
+                ),
               ),
             ),
-            PremiumCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: List.generate(items.length, (i) {
-                  final entry = items[i];
-                  return Column(
-                    children: [
-                      if (entry.observance != null)
-                        _FestivalRow(
-                          obs: entry.observance!,
-                          onTap: () => _openEntry(context, entry, strings),
-                        )
-                      else
-                        _HolidayRow(
-                          holiday: entry.holiday!,
-                          categories: entry.holidayCategories,
-                          isTamil: strings.isTamil,
-                          onTap: () => _openEntry(context, entry, strings),
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF1E1917)
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF332B27)
+                      : const Color(0xFFEAE1D5).withValues(alpha: 0.85),
+                  width: 0.9,
+                ),
+                boxShadow: Theme.of(context).brightness == Brightness.dark
+                    ? null
+                    : [
+                        BoxShadow(
+                          color:
+                              const Color(0xFF5C3D1E).withValues(alpha: 0.045),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
                         ),
-                      if (i < items.length - 1) const Divider(height: 1),
-                    ],
-                  );
-                }),
+                      ],
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    height: 3,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFE5B85B), Color(0xFFC88A1E)],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(
+                      children: List.generate(items.length, (i) {
+                        final entry = items[i];
+                        return Column(
+                          children: [
+                            if (entry.observance != null)
+                              _FestivalRow(
+                                obs: entry.observance!,
+                                onTap: () =>
+                                    _openEntry(context, entry, strings),
+                              )
+                            else
+                              _HolidayRow(
+                                holiday: entry.holiday!,
+                                categories: entry.holidayCategories,
+                                isTamil: strings.isTamil,
+                                onTap: () =>
+                                    _openEntry(context, entry, strings),
+                              ),
+                            if (i < items.length - 1) const Divider(height: 1),
+                          ],
+                        );
+                      }),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -641,7 +714,38 @@ class _HolidayRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
-            PanchangamEmblem(type: emblem, accentColor: color, size: 48),
+            () {
+              final dedicated = ObservanceClassifier.dedicatedAssetFor(
+                holiday.nameEn,
+              );
+              if (dedicated != null) {
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    dedicated,
+                    width: 54,
+                    height: 54,
+                    cacheWidth: 180,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => PanchangamEmblem(
+                      type: emblem,
+                      accentColor: color,
+                      size: 54,
+                    ),
+                  ),
+                );
+              }
+              return SizedBox(
+                width: 54,
+                height: 54,
+                child: Center(
+                  child: Text(
+                    ObservanceClassifier.emojiFor(holiday.nameEn),
+                    style: const TextStyle(fontSize: 32, height: 1.0),
+                  ),
+                ),
+              );
+            }(),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

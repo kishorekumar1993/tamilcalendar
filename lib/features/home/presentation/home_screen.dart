@@ -98,7 +98,9 @@ class HomeScreen extends ConsumerWidget {
                       },
                       onViewDetails: () => context.go('/panchangam'),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 14),
+                    _QuickAccessRow(strings: strings),
+                    const SizedBox(height: 16),
                     SectionTitle(
                       title: strings.isTamil
                           ? 'இன்றைய பஞ்சாங்கம்'
@@ -147,6 +149,101 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+class _QuickAccessRow extends StatelessWidget {
+  const _QuickAccessRow({required this.strings});
+
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final items = [
+      (
+        strings.isTamil ? 'நாள்காட்டி' : 'Calendar',
+        Icons.calendar_month_rounded,
+        const Color(0xFF8B1E24),
+        () => context.go('/calendar'),
+      ),
+      (
+        strings.isTamil ? 'பஞ்சாங்கம்' : 'Panchangam',
+        Icons.auto_stories_rounded,
+        const Color(0xFFC88A1E),
+        () => context.go('/panchangam'),
+      ),
+      (
+        strings.isTamil ? 'முகூர்த்தம்' : 'Muhurtham',
+        Icons.schedule_rounded,
+        const Color(0xFF137342),
+        () => context.push('/muhurtham'),
+      ),
+      (
+        strings.isTamil ? 'சிந்தனை' : 'Spiritual',
+        Icons.menu_book_rounded,
+        const Color(0xFF4A55A2),
+        () => context.push('/spiritual'),
+      ),
+    ];
+
+    return Row(
+      children: List.generate(items.length, (i) {
+        final item = items[i];
+        return Expanded(
+          child: InkWell(
+            onTap: item.$4,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          item.$3,
+                          Color.lerp(item.$3, Colors.black, 0.25)!,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: const Color(0xFFE5B85B).withValues(alpha: 0.7),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: item.$3.withValues(alpha: 0.28),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Icon(item.$2, color: Colors.white, size: 22),
+                  ),
+                  const SizedBox(height: 5),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      item.$1,
+                      maxLines: 1,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
 class _SubhaMuhurthamBanner extends StatelessWidget {
   const _SubhaMuhurthamBanner({required this.strings});
 
@@ -161,6 +258,7 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
       onTap: () => context.push('/subha-muhurtham'),
       borderRadius: BorderRadius.circular(20),
       child: Container(
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -183,8 +281,40 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
             ),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        child: Row(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: 0.26,
+                  child: Image.asset(
+                    'assets/images/header_festival_lamps.jpg',
+                    cacheWidth: 720,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        const Color(0xFF520B11).withValues(alpha: 0.88),
+                        const Color(0xFF7D151E).withValues(alpha: 0.55),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              child: Row(
           children: [
             Container(
               width: 44,
@@ -264,6 +394,9 @@ class _SubhaMuhurthamBanner extends StatelessWidget {
             const Icon(
               Icons.chevron_right_rounded,
               color: Color(0xFFFFDE95),
+            ),
+          ],
+              ),
             ),
           ],
         ),

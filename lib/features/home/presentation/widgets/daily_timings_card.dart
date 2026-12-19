@@ -36,6 +36,63 @@ class DailyTimingsCard extends StatelessWidget {
     final now = DateTime.now();
     final isToday = panchangam.date == DateTimeUtils.toIsoDate(now);
 
+    if (compact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(
+            title: strings.dailyTimings,
+            trailing: onViewAllMuhurtham == null
+                ? null
+                : InkWell(
+                    onTap: onViewAllMuhurtham,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            strings.muhurthamTab,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: cs.primary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 16,
+                            color: cs.primary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 10),
+          if (panchangam.nallaNeram.isNotEmpty) ...[
+            _EmeraldNallaNeramSpotlight(
+              slots: panchangam.nallaNeram,
+              strings: strings,
+              isToday: isToday,
+              now: now,
+            ),
+            const SizedBox(height: 10),
+          ],
+          _CompactInauspiciousCard(
+            panchangam: panchangam,
+            strings: strings,
+            inauspiciousColor: inauspiciousColor,
+            isToday: isToday,
+            now: now,
+          ),
+        ],
+      );
+    }
+
     return PremiumCard(
       padding: const EdgeInsets.all(16),
       child: Column(

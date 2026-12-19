@@ -71,7 +71,7 @@ class HeritageHeader extends ConsumerWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
-              opacity: isDark ? 0.14 : 0.22,
+              opacity: isDark ? 0.24 : 0.44,
               child: Image.asset(
                 'assets/images/header_gopuram_sunrise.jpg',
                 cacheWidth: 720,
@@ -90,18 +90,18 @@ class HeritageHeader extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    bg.withValues(alpha: isDark ? 0.35 : 0.2),
-                    bg.withValues(alpha: isDark ? 0.72 : 0.65),
+                    bg.withValues(alpha: isDark ? 0.25 : 0.12),
+                    bg.withValues(alpha: isDark ? 0.62 : 0.52),
                     bg,
                   ],
-                  stops: const [0.0, 0.58, 1.0],
+                  stops: const [0.0, 0.62, 1.0],
                 ),
               ),
             ),
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(16, topPadding + 10, 14, 10),
+          padding: EdgeInsets.fromLTRB(16, topPadding + 12, 14, 12),
           child: Row(
             children: [
               emblemWidget,
@@ -118,7 +118,7 @@ class HeritageHeader extends ConsumerWidget {
                         fontWeight: FontWeight.w900,
                         color: isDark
                             ? const Color(0xFFFFE4B5)
-                            : const Color(0xFF6B0F17),
+                            : const Color(0xFF5D0D14),
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -129,8 +129,10 @@ class HeritageHeader extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontSize: 10.5,
-                        color: cs.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
+                        color: isDark
+                            ? const Color(0xFFE5CFA6)
+                            : const Color(0xFF7A4B1A),
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -138,6 +140,23 @@ class HeritageHeader extends ConsumerWidget {
               ),
               ?trailingAction,
             ],
+          ),
+        ),
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 0,
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  const Color(0xFFC88A1E).withValues(alpha: 0.45),
+                  Colors.transparent,
+                ],
+              ),
+            ),
           ),
         ),
       ],
